@@ -18,3 +18,23 @@ export interface SeedResult {
   created: number;
   existing: number;
 }
+
+export interface CircleItem {
+  id: string;
+  name: string;
+  slug: string;
+  category: CircleCategory;
+  description: string;
+  memberCount: number;
+  createdAt: string;
+}
+
+export interface PublicCircle {
+  id: string;
+  name: string;
+  slug: string;
+  category: CircleCategory;
+  description: string;
+  memberCount: number;
+  isMember: boolean;
+}
