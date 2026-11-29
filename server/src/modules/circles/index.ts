@@ -1,3 +1,4 @@
+export { circlesRouter } from "./circles.routes.js";
 export {
   getCircleBySlug,
   joinCircle,
