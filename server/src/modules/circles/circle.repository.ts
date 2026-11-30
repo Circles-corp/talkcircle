@@ -55,10 +55,10 @@ export async function findCircles(): Promise<CircleItem[]> {
   return circles.map(toCircleItem);
 }
 
-export async function findCircleBySlug(slug: string): Promise<CircleItem | null> {
-  const circle = await CircleModel.findOne({ slug })
-    .lean<LeanCircle>()
-    .exec();
+export async function findCircleBySlug(
+  slug: string,
+): Promise<CircleItem | null> {
+  const circle = await CircleModel.findOne({ slug }).lean<LeanCircle>().exec();
   return circle === null ? null : toCircleItem(circle);
 }
 

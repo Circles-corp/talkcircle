@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { MembershipModel } from "./membership.model.js";
-import {
-  findUserCircleIds,
-  isUserMember,
-} from "./membership.repository.js";
+import { findUserCircleIds, isUserMember } from "./membership.repository.js";
 
 describe("membership model & repository validation", () => {
   it("defines the unique compound index on user and circle", () => {
     const indexes = MembershipModel.schema.indexes();
     const compoundUniqueIndex = indexes.find(([fields, options]) => {
       return (
-        fields.user === 1 &&
-        fields.circle === 1 &&
-        options?.unique === true
+        fields.user === 1 && fields.circle === 1 && options?.unique === true
       );
     });
 

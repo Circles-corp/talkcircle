@@ -61,9 +61,9 @@ describe("circleListQuerySchema", () => {
     expect(
       circleListQuerySchema.safeParse({ category: "football" }).success,
     ).toBe(true);
-    expect(circleListQuerySchema.safeParse({ category: "movies" }).success).toBe(
-      true,
-    );
+    expect(
+      circleListQuerySchema.safeParse({ category: "movies" }).success,
+    ).toBe(true);
     expect(circleListQuerySchema.safeParse({ category: "books" }).success).toBe(
       true,
     );
