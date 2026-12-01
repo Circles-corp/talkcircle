@@ -12,6 +12,7 @@
   --color-on-accent: #ffffff;
   --color-danger: #c4213e;
   --color-live: #ff4d6d;
+  --color-pin: #e11d48;
   --color-ring-seen: #d3d4db;
   --color-tint-violet: #eae6ff;
   --color-tint-pink: #ffe3e9;
@@ -45,6 +46,7 @@
   --color-accent: #f2f2f4;
   --color-on-accent: #0f1013;
   --color-danger: #ff8fa3;
+  --color-pin: #ff5c7f;
   --color-ring-seen: #4a4c55;
   --color-tint-violet: #2a2540;
   --color-tint-pink: #3a2430;
