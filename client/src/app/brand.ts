@@ -1,1 +1,1 @@
-export const APP_NAME = "Pinned";
+export const APP_NAME = "Tag-in";
