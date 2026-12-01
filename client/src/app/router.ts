@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, type RouteObject } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout.tsx";
 import { PageLoading } from "../components/layout/PageLoading.tsx";
 import { GuestOnly } from "../features/auth/GuestOnly.tsx";
@@ -18,7 +18,7 @@ async function loadPage(
   return { Component: pageModule.default };
 }
 
-export const router = createBrowserRouter([
+export const appRoutes: RouteObject[] = [
   {
     ErrorBoundary: RouteErrorPage,
     HydrateFallback: PageLoading,
@@ -90,4 +90,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(appRoutes);
