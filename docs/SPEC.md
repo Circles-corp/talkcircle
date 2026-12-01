@@ -721,3 +721,80 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
 - Live: only the author adds updates; the post shows the latest one, the opened post
   shows the whole timeline.
 - Event: Going, Maybe or Can't go (PostRsvp).
+
+## 15. Maps
+
+### Scope
+- Phase: after the beta. Needs moderation (reports and review) and Event posts first.
+- One main map for every logged-in user, filtered by circle (all, my circles, or one
+  circle) and category (Businesses, Hangouts, Events, Football, Discoveries).
+- Three kinds of pin: Business (paid), Place (any member), Event (from an Event post).
+- Heat map layer showing where activity is concentrated, built from places and events only.
+- Coverage follows the users: Nigerian cities first, other countries as users arrive.
+
+### Pins
+| Pin | Who adds it | Location shown | Shown in circle filter |
+|---|---|---|---|
+| Business | paying users (Crafts listing) | exact pin for a public shop; area only for a home-based business | circles the owner belongs to (up to 5) |
+| Place | any member | exact pin, public venues only | circles it is tagged with (1–3) |
+| Event | from an Event post with a Place | the Place's pin | the post's circle |
+
+- Never a home address. A home-based business shows its area label (e.g. "Yaba, Lagos")
+  and a shaded area, not a pin.
+- Never show people: no user locations, no "who is nearby", no live positions.
+- Device location is used only when the user taps "Near me", only after consent, and is
+  never stored; a chosen city or area can be used instead.
+- Consent, opt-out and deletion follow the Nigeria Data Protection Act 2023 (location
+  data is personal data) and, for UK users, UK GDPR.
+
+### Rules and limits
+- Place categories are a fixed list; no free-form "anything" pins.
+- At most 5 new Places per user per day.
+- Duplicate check: a Place with the same name within 50 m is suggested instead of a new one.
+- Every pin has a Report button; a pin with 3 open reports is hidden until reviewed.
+- Business listings are reviewed before they go live (no fake or copied shops).
+- Names 1–60 characters, descriptions 0–200.
+
+### Heat map
+- Counts only: Place pins, Event posts and "Going" RSVPs. Never device locations.
+- Counted per grid square of about 5 km, never per exact point.
+- A square is coloured only when at least 10 different users contributed to it, so a
+  single person can never be located.
+- Covers the last 7 days and is rebuilt by a background job (hourly), never live.
+- Colour: a red scale, shown as a visual demo before it is built, so it does not clash
+  with the red Pin button.
+
+### Models
+- Place: name, category, kind (business | place), location (GeoJSON Point),
+  precision (exact | area), areaLabel, circleIds, owner, status (active | hidden |
+  removed), reportCount, timestamps
+- Event post details gain an optional placeId
+- HeatCell: cellId, activityCount, distinctUsers, windowEnd
+
+### Indexes
+| Collection | Index | Purpose |
+|---|---|---|
+| places | { location: "2dsphere" } | Pins inside the visible map area |
+| places | { circleIds, category, status } | Circle and category filters |
+| heatcells | { cellId, windowEnd } | Heat layer for the visible area |
+
+### API (base /api/v1, logged in)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /places?bbox=&circle=&category= | Pins in the visible area, at most 200 |
+| POST | /places | Add a Place (limits above) |
+| POST | /places/:id/report | Report a pin |
+| GET | /map/heat?bbox= | Heat squares in the visible area |
+
+### Scaling limits
+| Limit | When it bites | Fix |
+|---|---|---|
+| Map provider bills per map load and search | Thousands of daily map opens | Price providers before building; load the map only when the Map tab is opened |
+| Too many pins in one view | Zoomed out over a big city | Group nearby pins into one numbered bubble; cap 200 per request |
+| Heat job slows down | Millions of events and pins | Count incrementally per square instead of recounting everything |
+
+### Open questions
+- Business listing price and billing (one-off or monthly) and the payment provider
+- Map provider and monthly budget
+- Who reviews reports and business listings before launch
+- How a business proves it is real (photo of the shop, phone check, or manual review)
