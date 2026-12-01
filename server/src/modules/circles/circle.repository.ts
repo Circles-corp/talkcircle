@@ -62,11 +62,18 @@ export async function findCircleBySlug(
   return circle === null ? null : toCircleItem(circle);
 }
 
-export async function findCircleById(id: string): Promise<CircleItem | null> {
+export async function findCircleById(
+  id: string,
+  session?: ClientSession,
+): Promise<CircleItem | null> {
   if (!Types.ObjectId.isValid(id)) {
     return null;
   }
-  const circle = await CircleModel.findById(id).lean<LeanCircle>().exec();
+  const query = CircleModel.findById(id).lean<LeanCircle>();
+  if (session !== undefined) {
+    query.session(session);
+  }
+  const circle = await query.exec();
   return circle === null ? null : toCircleItem(circle);
 }
 

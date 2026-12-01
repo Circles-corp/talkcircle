@@ -103,4 +103,50 @@ describe("circles.service", () => {
       AppError,
     );
   });
+
+  it("handles concurrent join calls for the same user without double counting", async () => {
+    const results = await Promise.all([
+      joinCircle("premier-league", testUserId),
+      joinCircle("premier-league", testUserId),
+      joinCircle("premier-league", testUserId),
+      joinCircle("premier-league", testUserId),
+      joinCircle("premier-league", testUserId),
+    ]);
+
+    for (const result of results) {
+      expect(result.circle.isMember).toBe(true);
+      expect(result.circle.memberCount).toBe(6);
+    }
+  });
+
+  it("handles concurrent leave calls for the same user without double decrementing", async () => {
+    await joinCircle("premier-league", testUserId);
+
+    const results = await Promise.all([
+      leaveCircle("premier-league", testUserId),
+      leaveCircle("premier-league", testUserId),
+      leaveCircle("premier-league", testUserId),
+      leaveCircle("premier-league", testUserId),
+      leaveCircle("premier-league", testUserId),
+    ]);
+
+    for (const result of results) {
+      expect(result.circle.isMember).toBe(false);
+      expect(result.circle.memberCount).toBe(5);
+    }
+  });
+
+  it("recovers cleanly if insertMembership throws a duplicate key error", async () => {
+    const membershipRepo = await import("./membership.repository.js");
+    const spy = vi
+      .spyOn(membershipRepo, "insertMembership")
+      .mockRejectedValueOnce(
+        Object.assign(new Error("E11000 duplicate key"), { code: 11000 }),
+      );
+
+    const result = await joinCircle("premier-league", testUserId);
+    expect(result.circle.isMember).toBe(true);
+    expect(result.circle.memberCount).toBe(5);
+    spy.mockRestore();
+  });
 });

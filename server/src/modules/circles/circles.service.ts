@@ -4,20 +4,70 @@ import { AppError } from "../../shared/utils/AppError.js";
 import {
   decrementMemberCount,
   ensureCircleIndexes,
+  findCircleById,
   findCircleBySlug,
   findCircles,
   incrementMemberCount,
   upsertCircleSeeds,
 } from "./circle.repository.js";
-import type { PublicCircle, SeedResult } from "./circle.types.js";
+import type { CircleItem, PublicCircle, SeedResult } from "./circle.types.js";
 import { CIRCLE_SEEDS } from "./circleSeeds.js";
 import {
   deleteMembership,
   ensureMembershipIndexes,
   findUserCircleIds,
   insertMembership,
+  isDuplicateKeyError,
   isUserMember,
 } from "./membership.repository.js";
+
+function toPublicCircle(circle: CircleItem, isMember: boolean): PublicCircle {
+  return {
+    id: circle.id,
+    name: circle.name,
+    slug: circle.slug,
+    category: circle.category,
+    description: circle.description,
+    memberCount: Math.max(0, circle.memberCount),
+    isMember,
+  };
+}
+
+function isTransactionsUnsupportedError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+  if ("code" in error && error.code === 20) {
+    return true;
+  }
+  if ("message" in error && typeof error.message === "string") {
+    return (
+      error.message.includes("Transaction numbers are only allowed") ||
+      error.message.includes("does not support retryable writes")
+    );
+  }
+  return false;
+}
+
+async function runInTransaction<T>(
+  work: (session?: mongoose.ClientSession) => Promise<T>,
+): Promise<T> {
+  if (!isDBConnected()) {
+    return work(undefined);
+  }
+
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(() => work(session));
+  } catch (error) {
+    if (isTransactionsUnsupportedError(error)) {
+      return work(undefined);
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+}
 
 export async function seedCircles(): Promise<SeedResult> {
   await ensureCircleIndexes();
@@ -34,15 +84,9 @@ export async function listCircles(
       ? await findUserCircleIds(userId)
       : new Set<string>();
 
-  const items: PublicCircle[] = circles.map((circle) => ({
-    id: circle.id,
-    name: circle.name,
-    slug: circle.slug,
-    category: circle.category,
-    description: circle.description,
-    memberCount: circle.memberCount,
-    isMember: userCircleIds.has(circle.id),
-  }));
+  const items: PublicCircle[] = circles.map((circle) =>
+    toPublicCircle(circle, userCircleIds.has(circle.id)),
+  );
 
   return { items };
 }
@@ -61,17 +105,7 @@ export async function getCircleBySlug(
       ? await isUserMember(userId, circle.id)
       : false;
 
-  return {
-    circle: {
-      id: circle.id,
-      name: circle.name,
-      slug: circle.slug,
-      category: circle.category,
-      description: circle.description,
-      memberCount: circle.memberCount,
-      isMember,
-    },
-  };
+  return { circle: toPublicCircle(circle, isMember) };
 }
 
 export async function joinCircle(
@@ -85,65 +119,36 @@ export async function joinCircle(
 
   const alreadyMember = await isUserMember(userId, circle.id);
   if (alreadyMember) {
-    return {
-      circle: {
-        id: circle.id,
-        name: circle.name,
-        slug: circle.slug,
-        category: circle.category,
-        description: circle.description,
-        memberCount: circle.memberCount,
-        isMember: true,
-      },
-    };
+    return { circle: toPublicCircle(circle, true) };
   }
 
-  let session: mongoose.ClientSession | undefined;
-  if (isDBConnected()) {
-    try {
-      session = await mongoose.startSession();
-      session.startTransaction();
-    } catch {
-      session = undefined;
-    }
-  }
-
+  let updatedCircle: CircleItem;
   try {
-    const inserted = await insertMembership(userId, circle.id, session);
-    let updatedCircle = circle;
-
-    if (inserted) {
-      const updated = await incrementMemberCount(circle.id, session);
-      if (updated !== null) {
-        updatedCircle = updated;
+    updatedCircle = await runInTransaction(async (session) => {
+      const memberNow = await isUserMember(userId, circle.id, session);
+      if (memberNow) {
+        const fresh = await findCircleById(circle.id, session);
+        return fresh ?? circle;
       }
-    }
 
-    if (session !== undefined) {
-      await session.commitTransaction();
-    }
+      const inserted = await insertMembership(userId, circle.id, session);
+      if (inserted) {
+        const updated = await incrementMemberCount(circle.id, session);
+        return updated ?? circle;
+      }
 
-    return {
-      circle: {
-        id: updatedCircle.id,
-        name: updatedCircle.name,
-        slug: updatedCircle.slug,
-        category: updatedCircle.category,
-        description: updatedCircle.description,
-        memberCount: updatedCircle.memberCount,
-        isMember: true,
-      },
-    };
+      const fresh = await findCircleById(circle.id, session);
+      return fresh ?? circle;
+    });
   } catch (error) {
-    if (session !== undefined) {
-      await session.abortTransaction();
+    if (!isDuplicateKeyError(error)) {
+      throw error;
     }
-    throw error;
-  } finally {
-    if (session !== undefined) {
-      await session.endSession();
-    }
+    const fresh = await findCircleById(circle.id);
+    updatedCircle = fresh ?? circle;
   }
+
+  return { circle: toPublicCircle(updatedCircle, true) };
 }
 
 export async function leaveCircle(
@@ -157,63 +162,25 @@ export async function leaveCircle(
 
   const currentlyMember = await isUserMember(userId, circle.id);
   if (!currentlyMember) {
-    return {
-      circle: {
-        id: circle.id,
-        name: circle.name,
-        slug: circle.slug,
-        category: circle.category,
-        description: circle.description,
-        memberCount: circle.memberCount,
-        isMember: false,
-      },
-    };
+    return { circle: toPublicCircle(circle, false) };
   }
 
-  let session: mongoose.ClientSession | undefined;
-  if (isDBConnected()) {
-    try {
-      session = await mongoose.startSession();
-      session.startTransaction();
-    } catch {
-      session = undefined;
+  const updatedCircle = await runInTransaction(async (session) => {
+    const memberNow = await isUserMember(userId, circle.id, session);
+    if (!memberNow) {
+      const fresh = await findCircleById(circle.id, session);
+      return fresh ?? circle;
     }
-  }
 
-  try {
     const deleted = await deleteMembership(userId, circle.id, session);
-    let updatedCircle = circle;
-
     if (deleted) {
       const updated = await decrementMemberCount(circle.id, session);
-      if (updated !== null) {
-        updatedCircle = updated;
-      }
+      return updated ?? circle;
     }
 
-    if (session !== undefined) {
-      await session.commitTransaction();
-    }
+    const fresh = await findCircleById(circle.id, session);
+    return fresh ?? circle;
+  });
 
-    return {
-      circle: {
-        id: updatedCircle.id,
-        name: updatedCircle.name,
-        slug: updatedCircle.slug,
-        category: updatedCircle.category,
-        description: updatedCircle.description,
-        memberCount: Math.max(0, updatedCircle.memberCount),
-        isMember: false,
-      },
-    };
-  } catch (error) {
-    if (session !== undefined) {
-      await session.abortTransaction();
-    }
-    throw error;
-  } finally {
-    if (session !== undefined) {
-      await session.endSession();
-    }
-  }
+  return { circle: toPublicCircle(updatedCircle, false) };
 }

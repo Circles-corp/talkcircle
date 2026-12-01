@@ -1,7 +1,7 @@
 import { type ClientSession, Types } from "mongoose";
 import { MembershipModel } from "./membership.model.js";
 
-function isDuplicateKeyError(error: unknown): boolean {
+export function isDuplicateKeyError(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
@@ -17,14 +17,19 @@ export async function ensureMembershipIndexes(): Promise<void> {
 export async function isUserMember(
   userId: string,
   circleId: string,
+  session?: ClientSession,
 ): Promise<boolean> {
   if (!Types.ObjectId.isValid(userId) || !Types.ObjectId.isValid(circleId)) {
     return false;
   }
-  const count = await MembershipModel.countDocuments({
+  const query = MembershipModel.countDocuments({
     user: new Types.ObjectId(userId),
     circle: new Types.ObjectId(circleId),
-  }).exec();
+  });
+  if (session !== undefined) {
+    query.session(session);
+  }
+  const count = await query.exec();
   return count > 0;
 }
 
@@ -50,19 +55,17 @@ export async function insertMembership(
   if (!Types.ObjectId.isValid(userId) || !Types.ObjectId.isValid(circleId)) {
     return false;
   }
+  const userObjectId = new Types.ObjectId(userId);
+  const circleObjectId = new Types.ObjectId(circleId);
   try {
-    await MembershipModel.create(
-      [
-        {
-          user: new Types.ObjectId(userId),
-          circle: new Types.ObjectId(circleId),
-        },
-      ],
-      session !== undefined ? { session } : {},
-    );
-    return true;
+    const result = await MembershipModel.updateOne(
+      { user: userObjectId, circle: circleObjectId },
+      { $setOnInsert: { user: userObjectId, circle: circleObjectId } },
+      session !== undefined ? { upsert: true, session } : { upsert: true },
+    ).exec();
+    return result.upsertedCount === 1;
   } catch (error) {
-    if (isDuplicateKeyError(error)) {
+    if (session === undefined && isDuplicateKeyError(error)) {
       return false;
     }
     throw error;
