@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { Link } from "react-router";
 import { useGetHomeEventsQuery } from "../app/api.ts";
+import { APP_NAME } from "../app/brand.ts";
 import { ROUTES } from "../app/routes.ts";
 import { EventSection } from "../features/events/EventCard.tsx";
 import {
@@ -98,6 +99,7 @@ export default function HomePage(): JSX.Element {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-logo text-3xl font-bold xl:sr-only">Pinned</h1>
+      <h1 className="font-logo text-3xl font-bold xl:sr-only">{APP_NAME}</h1>
       {renderContent()}
     </div>
   );
