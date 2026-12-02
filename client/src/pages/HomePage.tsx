@@ -98,7 +98,6 @@ export default function HomePage(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-logo text-3xl font-bold xl:sr-only">Pinned</h1>
       <h1 className="font-logo text-3xl font-bold xl:sr-only">{APP_NAME}</h1>
       {renderContent()}
     </div>
