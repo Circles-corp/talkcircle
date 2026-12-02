@@ -1,6 +1,6 @@
-# Pinned — Project Spec
+# Tag-in — Project Spec
 
-Pinned is where fans talk. Users join fan communities ("circles") for movies, books and
+Tag-in is where fans talk. Users join fan communities ("circles") for movies, books and
 football, follow other fans, post and discuss in circles, and chat live with other members.
 
 ## 1. Scope
@@ -29,13 +29,20 @@ football, follow other fans, post and discuss in circles, and chat live with oth
 13. Direct messages: anyone can send a chat request; the recipient accepts or declines
     (see section 12)
 14. Saved: save posts and comments inside the app; only the user sees their saved items
+15. Safety (App Store guideline 1.2): report any post, comment, chat message or profile;
+    block any user; a word filter on everything users write; a contact email in
+    Settings; founders review every report within 24 hours (section 16)
+16. Mobile app: the beta ships as iOS and Android apps built with Capacitor from the same
+    React code, through TestFlight and Google Play testing; there is no public web
+    version in the beta (section 16)
 
 The frontend is built first against a mock API (MSW) that follows section 5 exactly,
 so it connects to the real backend later without rewrites.
 
 ### Later / startup version
 "For you" ranked Home tab, per-category ranking decay, user-created circles,
-moderation, notifications, stories, reposts, voice notes, live rooms,
+moderation tools beyond the beta (review queue with roles, automatic content checks),
+notifications, stories, reposts, voice notes, live rooms,
 GIFs, more niches (e.g. fragrance), refresh tokens, appearance saved to the account,
 external movie/book/football data, circle ranks (weekly job), activity ranks weighted
 by likes received, a setting to hide your own badges, a consistent cross-device emoji set.
@@ -45,12 +52,15 @@ shop, crafts and friendships, section 12 for direct messages, section 13 for vid
 ## 2. Stack
 Client: Vite, React 19, TypeScript (strict), Redux Toolkit + RTK Query, React Router,
 Tailwind CSS, lucide-react, MSW (mock API), React Toastify, emoji-picker-react,
-socket.io-client, @react-three/fiber + @react-three/drei
+socket.io-client, @react-three/fiber + @react-three/drei, Capacitor (iOS and Android app)
 Server: Node 24, Express 5, TypeScript (strict), Mongoose, Zod, Passport.js
 (passport-local, passport-jwt), bcrypt, jsonwebtoken, Cloudinary (signed direct uploads),
 Mux (direct video uploads and webhooks), socket.io, helmet, cors, express-rate-limit, dotenv
 Data: MongoDB Atlas | Media: Cloudinary (photos), Mux (video, see section 13)
-Hosting: client on Vercel, server on Render
+Hosting: the client ships inside the iOS and Android apps (Capacitor); the server runs on
+Render on a paid, always-on instance (free instances sleep after 15 minutes without
+traffic). A web version, if added later, is a Render static site that rewrites /api/* to
+the server
 Testing: Vitest + Supertest (server logic and routes), Postman + Newman (API contract)
 
 ## 3. Folder structure
@@ -215,9 +225,11 @@ Seeded circles (scripts/seed.ts, idempotent by slug):
 Movies: Marvel & DC, Nollywood, Hollywood, Bollywood, Korean Drama, Anime · Books: African Literature,
 Fantasy & Sci-Fi · Football: Premier League, La Liga, UCL, UEL, NPFL, Super Eagles
 
-## 5. API contract (base /api/v1, JSON, auth = httpOnly session cookie)
-Health lives outside the version at /api/health. A future mobile app sends
-Authorization: Bearer <jwt> instead of the cookie.
+## 5. API contract (base /api/v1, JSON, auth = httpOnly cookie on web, Bearer token in the app)
+Health lives outside the version at /api/health. The app sends Authorization: Bearer <jwt>
+on every request instead of the cookie. POST /auth/register and /auth/login return
+{ user, token } only when the request carries the header X-Client: app; web responses
+never include the token.
 Errors always: { "error": { "code": string, "message": string, "details"?: unknown } }
 Lists are cursor-paginated: ?cursor=<opaque>&limit=<1-20, default 10> → { items, nextCursor }
 Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _id).
@@ -233,6 +245,10 @@ Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _i
 | PATCH | /users/me | yes | Update displayName, bio, avatar { publicId } |
 | GET | /users/:username/posts | yes | Profile posts, newest first |
 | POST | /users/:username/follow | yes | Idempotent follow; following yourself → 400 |
+| POST | /users/:username/block | yes | Idempotent block; blocking yourself → 400 (section 16) |
+| DELETE | /users/:username/block | yes | Idempotent unblock |
+| GET | /users/me/blocks | yes | Own blocked list, newest first, paginated |
+| POST | /reports | yes | { targetType: "post" \| "comment" \| "message" \| "user", targetId, reason, note? (0–500) } → 201; one open report per user per target |
 | DELETE | /users/:username/follow | yes | Idempotent unfollow |
 | GET | /users/:username/followers | yes | Paginated, newest first, each with isFollowing |
 | GET | /users/:username/following | yes | Paginated, newest first, each with isFollowing |
@@ -310,12 +326,16 @@ Socket.io (connect with auth: { token }; each socket joins room user:<id>)
 - Registration mode (REGISTRATION_MODE env, default invite): invite = a valid code is
   required; open = anyone can register, and a valid code is still counted (to see which
   partner or group brought people in) but an invalid one never blocks sign-up
-- JWT is stored in an httpOnly, Secure, SameSite cookie (7 days); page JavaScript can
-  never read it. passport-jwt reads it from the cookie. On logout the server clears the
-  cookie and the client clears the RTK Query cache.
-- The client and the API must be on the same site, or browsers (Safari first) block the
-  cookie: Vercel rewrites /api/* to the Render server, or both use one custom domain
-  (app.<domain> and api.<domain>).
+- Web: the JWT is stored in an httpOnly, Secure, SameSite cookie (7 days); page
+  JavaScript can never read it. On logout the server clears the cookie and the client
+  clears the RTK Query cache.
+- App: the JWT is stored in the device's secure storage (iOS Keychain, Android Keystore),
+  never in localStorage, and sent as Authorization: Bearer. On logout the app deletes it
+  and clears the RTK Query cache.
+- passport-jwt accepts the Authorization header or the cookie.
+- Web only: the client and the API must be on the same site, or browsers (Safari first)
+  block the cookie: a Render static site rewrites /api/* to the server, or both use one
+  custom domain (app.<domain> and api.<domain>).
 - Rate limits: 10/min on /api/v1/auth/*, 100/min elsewhere; chat 5 messages per 10 s per user
 - Search: debounced 300 ms on the client; query text is never used as a raw regex
 - Appearance: System (follows the device), Light or Dark; default System. Saved on the
@@ -393,7 +413,7 @@ Responsive targets: 360, 390, 768, 1280+ px.
 | Likes and comments as ranking signals | Fake accounts inflate scores | Abuse detection, weighting trusted accounts |
 | MongoDB text search | Typo tolerance needed | Atlas Search |
 | 7-day JWT cookie sessions | A stolen session must be cut off before it expires | Refresh tokens + server-side revocation |
-| Render / Atlas free tiers | Real traffic | Paid plans |
+| Atlas free tier | Real traffic | Paid plan (the Render server is already paid for the beta) |
 | Weekly circle-rank job | Thousands of circles with heavy chat | Daily per-circle activity rollups instead of scanning raw messages |
 | Rate limiting by IP | Many mobile users share one carrier IP | Limit logged-in users by user id |
 | Video delivery minutes | Views pass Mux's 100,000 free minutes a month | Paid delivery; Data saver; one autoplaying video at a time |
@@ -620,8 +640,8 @@ live feature that enables users ask creators questions about their content it no
 | POST | /dms/:id/decline | Recipient only |
 | POST | /dms/:id/read | Marks the chat read |
 | POST | /dms/:id/report | { messageId?, reason } |
-| POST | /users/:id/block | Block |
-| DELETE | /users/:id/block | Unblock |
+| POST | /users/:username/block | Block (section 5) |
+| DELETE | /users/:username/block | Unblock (section 5) |
 
 Socket events:
 - client → server: dm:send { conversationId, text, share? } → ack { ok: true, message } |
@@ -798,3 +818,77 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
 - Map provider and monthly budget
 - Who reviews reports and business listings before launch
 - How a business proves it is real (photo of the shop, phone check, or manual review)
+
+## 16. Mobile app and beta safety
+
+### App
+- Capacitor wraps the Vite build (webDir dist); the app and any later web version share
+  one codebase
+- iPhone: TestFlight, up to 10,000 external testers by email or public link; the first
+  build passes Apple's Beta App Review; each build expires after 90 days
+- Android: Google Play testing track. Register the Play account to SIACORE Technologies
+  Ltd: new personal accounts need 12 testers opted in for 14 days before going public
+- Feels like an app, not a website in a frame (App Store guideline 4.2): safe areas,
+  the keyboard never covers inputs, native-feeling transitions, a clear offline message
+- The token lives in secure storage (section 6); logging out deletes it
+- Signed out, the app opens on a welcome screen with Sign up and Log in; signed in, it
+  opens on Home. The Three.js hero stays only if it runs smoothly on mid-range Android
+  phones; otherwise a still image
+- Invite links open the app directly (iOS universal links, Android App Links). These need
+  the Tag-in domain; until then testers type their invite code
+
+### Report
+- A Report button on every post, comment, chat message (circle and direct) and profile
+- Reasons: spam, harassment or bullying, hate, sexual content, violence or threats,
+  illegal streams, other (with a note, 0–500 characters)
+- Reports go to a queue; in the beta the founders review every report within 24 hours,
+  taking turns so someone is always on duty
+- Review order: threats, violence and anything involving a child first; then hate and
+  harassment; then sexual content and illegal streams; then spam and other. Inside each
+  level, the most-reported and most-seen items come first
+- Threats of violence or anything sexual involving a child: removed at once, the account
+  suspended, and the matter passed to the authorities
+- A post, comment or message with 3 open reports is hidden until reviewed
+- The reporter is never shown to the reported user
+
+### Block
+- Block from any profile, post, comment or chat
+- The blocker never sees the blocked user's posts, comments or chat messages; neither
+  can follow, message, mention or send requests to the other; existing follows between
+  them are removed
+- Nobody is told they were blocked. One Block record serves posts, chat, DMs and
+  friendships (sections 11 and 12)
+
+### Filter
+- A word list checked on the server for posts, comments, chat messages, usernames,
+  display names and bios; matching text is rejected with a clear message
+- Matching ignores case, spacing and common symbol swaps (e.g. @ for a)
+- A word list misses context and slang (including Pidgin), so reports and review stay
+  the main defence
+
+### Contact
+- Tag-in's product email (on the Tag-in domain) in Settings and on the App Store and
+  Play listings
+
+### Models
+- Report { reporter, targetType ("post" | "comment" | "message" | "user"), target,
+  reason, note, status ("open" | "actioned" | "dismissed"), timestamps }
+- Block: section 12
+
+### Indexes
+| Collection | Index | Purpose |
+|---|---|---|
+| reports | { status, createdAt } | Review queue, oldest first |
+| reports | { reporter, targetType, target } unique where status is open | One open report per user per target |
+| reports | { targetType, target, status } | Count open reports to hide at 3 |
+
+### Scaling limits
+| Area | Breaks when | Fix |
+|---|---|---|
+| Founders reviewing reports | Reports outgrow 24-hour review | Moderator roles and a review dashboard |
+| Word list | Users dodge it with new spellings | Automatic content checks |
+| Hidden at 3 reports | Groups mass-report someone to silence them | Weight reports by account age and history |
+
+### Open questions
+- The Tag-in domain: needed for the product email and for invite links that open the app
+- The founders' review rota
