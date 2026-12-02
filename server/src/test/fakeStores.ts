@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { CircleItem } from "../modules/circles/index.js";
 import type {
   NewUser,
   PublicUser,
@@ -18,10 +19,104 @@ interface StoredInvite {
 
 const users = new Map<string, StoredUser>();
 const invites = new Map<string, StoredInvite>();
+const circles = new Map<string, CircleItem>();
+const memberships = new Set<string>();
 
 export function resetFakeStores(): void {
   users.clear();
   invites.clear();
+  circles.clear();
+  memberships.clear();
+}
+
+export function seedFakeCircle(circle: CircleItem): void {
+  circles.set(circle.id, { ...circle });
+}
+
+export function findFakeCircles(): Promise<CircleItem[]> {
+  const list = [...circles.values()].sort((a, b) => {
+    const byCategory = a.category.localeCompare(b.category);
+    if (byCategory !== 0) {
+      return byCategory;
+    }
+    return a.name.localeCompare(b.name);
+  });
+  return Promise.resolve(list);
+}
+
+export function findFakeCircleBySlug(slug: string): Promise<CircleItem | null> {
+  for (const circle of circles.values()) {
+    if (circle.slug === slug) {
+      return Promise.resolve({ ...circle });
+    }
+  }
+  return Promise.resolve(null);
+}
+
+export function findFakeCircleById(id: string): Promise<CircleItem | null> {
+  const circle = circles.get(id);
+  return Promise.resolve(circle === undefined ? null : { ...circle });
+}
+
+export function incrementFakeMemberCount(
+  circleId: string,
+): Promise<CircleItem | null> {
+  const circle = circles.get(circleId);
+  if (circle === undefined) {
+    return Promise.resolve(null);
+  }
+  circle.memberCount += 1;
+  return Promise.resolve({ ...circle });
+}
+
+export function decrementFakeMemberCount(
+  circleId: string,
+): Promise<CircleItem | null> {
+  const circle = circles.get(circleId);
+  if (circle === undefined) {
+    return Promise.resolve(null);
+  }
+  circle.memberCount = Math.max(0, circle.memberCount - 1);
+  return Promise.resolve({ ...circle });
+}
+
+export function isFakeUserMember(
+  userId: string,
+  circleId: string,
+): Promise<boolean> {
+  return Promise.resolve(memberships.has(`${userId}:${circleId}`));
+}
+
+export function findFakeUserCircleIds(userId: string): Promise<Set<string>> {
+  const result = new Set<string>();
+  const prefix = `${userId}:`;
+  for (const key of memberships) {
+    if (key.startsWith(prefix)) {
+      result.add(key.slice(prefix.length));
+    }
+  }
+  return Promise.resolve(result);
+}
+
+export function insertFakeMembership(
+  userId: string,
+  circleId: string,
+): Promise<boolean> {
+  const key = `${userId}:${circleId}`;
+  if (memberships.has(key)) {
+    return Promise.resolve(false);
+  }
+  memberships.add(key);
+  return Promise.resolve(true);
+}
+
+export function deleteFakeMembership(
+  userId: string,
+  circleId: string,
+): Promise<boolean> {
+  const key = `${userId}:${circleId}`;
+  const deleted = memberships.delete(key);
+  return Promise.resolve(deleted);
 }
 
 export function seedInvite(
