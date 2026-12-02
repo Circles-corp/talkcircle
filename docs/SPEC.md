@@ -831,12 +831,23 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
 - Feels like an app, not a website in a frame (App Store guideline 4.2): safe areas,
   the keyboard never covers inputs, native-feeling transitions, a clear offline message
 - The token lives in secure storage (section 6); logging out deletes it
+- Signed out, the app opens on a welcome screen with Sign up and Log in; signed in, it
+  opens on Home. The Three.js hero stays only if it runs smoothly on mid-range Android
+  phones; otherwise a still image
+- Invite links open the app directly (iOS universal links, Android App Links). These need
+  the Tag-in domain; until then testers type their invite code
 
 ### Report
 - A Report button on every post, comment, chat message (circle and direct) and profile
 - Reasons: spam, harassment or bullying, hate, sexual content, violence or threats,
   illegal streams, other (with a note, 0–500 characters)
-- Reports go to a queue; in the beta the founders review every report within 24 hours
+- Reports go to a queue; in the beta the founders review every report within 24 hours,
+  taking turns so someone is always on duty
+- Review order: threats, violence and anything involving a child first; then hate and
+  harassment; then sexual content and illegal streams; then spam and other. Inside each
+  level, the most-reported and most-seen items come first
+- Threats of violence or anything sexual involving a child: removed at once, the account
+  suspended, and the matter passed to the authorities
 - A post, comment or message with 3 open reports is hidden until reviewed
 - The reporter is never shown to the reported user
 
@@ -856,7 +867,8 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
   the main defence
 
 ### Contact
-- A support email in Settings and on the App Store and Play listings
+- Tag-in's product email (on the Tag-in domain) in Settings and on the App Store and
+  Play listings
 
 ### Models
 - Report { reporter, targetType ("post" | "comment" | "message" | "user"), target,
@@ -878,7 +890,5 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
 | Hidden at 3 reports | Groups mass-report someone to silence them | Weight reports by account age and history |
 
 ### Open questions
-- The support email address
-- The app's first screen: Log in, or a welcome screen replacing the Three.js landing page
-- Invite links opening the app directly (universal links need a domain)
-- Who reviews reports when the founders are away
+- The Tag-in domain: needed for the product email and for invite links that open the app
+- The founders' review rota
