@@ -6,6 +6,7 @@ import "./index.css";
 import { router } from "./app/router.ts";
 import { store } from "./app/store.ts";
 import { startThemeSync } from "./lib/theme.ts";
+import { shouldUseMocks } from "./lib/mockMode.ts";
 
 const rootElement = document.getElementById("root");
 
@@ -14,9 +15,7 @@ if (rootElement === null) {
 }
 
 async function enableMocking(): Promise<void> {
-  const useMocks =
-    import.meta.env.DEV || import.meta.env.VITE_USE_MOCKS === "true";
-  if (!useMocks) {
+  if (!shouldUseMocks(import.meta.env.VITE_USE_MOCKS, import.meta.env.DEV)) {
     return;
   }
   const { worker } = await import("./mocks/browser.ts");
