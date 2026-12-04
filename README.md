@@ -1,98 +1,74 @@
-# Pinned
+# Tag-in
 
-**Where fans talk.** A social app built around fan communities ("circles") for movies, books and football — post, discuss and chat live with people who love the same things.
+Where fans talk about football, films and books. Fans join circles for the clubs, films and books they love, post and comment, chat live inside their circles and message each other directly.
 
-> **Status:** In active development — GOMYCODE Lab Phase (Frontend)
+> **Status:** building the beta. The beta ships as an iOS and Android app built with Capacitor. The full plan is in `docs/SPEC.md`.
 
-## Lab Phase objectives
+## What's in this repo
 
-| Objective | Plan |
+| Folder | What it is |
 |---|---|
-| Layout of the home page and user profiles | Mobile-first designs for Home and Profile, plus desktop layouts |
-| Navigation and search | Bottom tab bar (mobile), sidebar (desktop); search across Circles, People and Posts |
-| Styling | Tailwind CSS with a custom design system (colours, type, spacing) |
-| Responsive testing | 360px Android, 390px iPhone, 768px tablet, 1280px+ desktop; Chrome DevTools, real devices, Safari, Lighthouse |
-
-## Design
-
-- Mobile-first, snap-inspired interface: activity rings on circles, a central create button, full-screen live chat and a tile-based Explore page
-- Typography: a three-font system (logo, headings and body text), to be finalised in Figma
-- Accessibility: 44px minimum touch targets and WCAG AA colour contrast
-- Figma file: *link coming soon*
-
-## Features
-
-- Registration and login
-- User profiles with avatar, bio and stats
-- Fan circles for movies, books and football: browse, join and leave
-- Posts with text and photos, with optional spoiler blur
-- Feed of posts from the circles you've joined
-- Likes and comments
-- Live real-time chat in every circle
-- Search across circles, people and posts
-- Animated 3D landing page
-
-## Tech stack
-
-| Layer | Tools |
-|---|---|
-| Frontend | React, TypeScript, Vite, Redux Toolkit (RTK Query), React Router, Tailwind CSS, Three.js |
-| Mock API (frontend phase) | Mock Service Worker (MSW), following the API contract in `docs/SPEC.md` |
-| Backend | Node.js, Express 5, TypeScript, MongoDB (Mongoose), Socket.io |
-| Media | Cloudinary (direct uploads) |
-| Testing | Vitest, Supertest, Postman / Newman |
-| Deployment | Vercel (client), Render (server), MongoDB Atlas |
+| `client/` | React 19, Vite and TypeScript app with Tailwind CSS 4, RTK Query and React Router. Details in `client/README.md` |
+| `server/` | Express 5 and TypeScript API with MongoDB (Mongoose), Zod validation and JWT sessions |
+| `docs/SPEC.md` | The spec: features, data models, API and rules. It is the source of truth |
+| `postman/` | Postman collection for API tests, run with Newman |
+| `.github/workflows/ci.yml` | CI: format, typecheck, lint, tests and build for client and server |
 
 ## Progress
 
-- [x] Project spec and API contract (`docs/SPEC.md`)
-- [x] UI concept and design direction
-- [x] Server foundation: strict TypeScript, ESLint, environment validation, MongoDB connection, error class
-- [ ] Figma designs (mobile and desktop)
-- [ ] Frontend setup: Vite, Tailwind theme, routing
-- [ ] Home feed and profile pages
-- [ ] Navigation and search
-- [ ] Explore, circle page and live chat UI
-- [ ] Responsive testing and deployment to Vercel
-- [ ] Backend API, then connect the frontend to it
+- **Done:** sign up with invite codes, log in, log out and sessions; circles API (list, view, join, leave); client landing, log in, sign up and profile screens; tests and CI
+- **Next:** the beta phases: app shell, profiles and follows, events, posts, live circle chat, direct messages with notifications, safety, and the beta build
 
-## Project structure
+## Running locally
 
+You need Node.js 24 and a MongoDB Atlas connection string. Joining circles uses transactions, which need a replica set, and Atlas provides one.
 
-## Running the server locally
-
-Requirements: Node.js 22+, a MongoDB Atlas cluster.
+### Server
 
 ```bash
 cd server
-npm install
+npm ci
 cp .env.example .env
+npm run dev
 ```
 
-Fill in `server/.env`:
+Fill in `MONGODB_URI` and `JWT_SECRET` in `server/.env` before `npm run dev`. The API runs on http://localhost:4001.
 
-| Variable | Value |
-|---|---|
-| `MONGODB_URI` | Your Atlas connection string, with `circle` as the database name |
-| `JWT_SECRET` | At least 32 random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-
-Then:
+Sign-up needs an invite code. Create one with:
 
 ```bash
-npm run dev        # start with auto-restart
-npm test           # run the test suite
-npm run typecheck  # check types
-npm run lint       # check code quality
+npm run invite
 ```
 
-Check it's running: http://localhost:4001/api/health
+### Client
 
+```bash
+cd client
+npm ci
+npm run dev
+```
 
-## Development approach
+The app runs on http://localhost:5173. It uses mock data by default; see `client/README.md` for the mock accounts.
 
-Solo project. The frontend is built first against a mock API that follows the same contract as the real backend, so the two connect without rewrites. Developed with AI assistance (Claude) for planning, design concepts and code explanations; all code is reviewed, tested and understood by the author.
+## Checks
 
-## Author
+Run these inside `client/` and `server/` before opening a pull request:
 
-John Achadu — Software Developer
-[GitHub](https://github.com/graymatterthechampion-tech) · [LinkedIn](https://www.linkedin.com/in/john-achadu-7863ba444/)
+```bash
+npm run format:check
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+With the server running, `npm run test:api` in `server/` runs the Postman collection.
+
+## Contributing
+
+Read `CONTRIBUTING.md` first. Every change goes through a pull request, and CI must pass before merging.
+
+## Team
+
+- **Johnnymax (John Achadu):** founder and lead developer
+- **Joshua:** backend contributor (circles API)

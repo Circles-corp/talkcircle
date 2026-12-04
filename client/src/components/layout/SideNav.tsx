@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import { NavLink } from "react-router";
+import { APP_NAME } from "../../app/brand.ts";
 import { NAV_ITEMS } from "./navItems.ts";
 
 export function SideNav(): JSX.Element {
@@ -14,7 +15,7 @@ export function SideNav(): JSX.Element {
           className="size-9 rounded-full border-4 border-accent xl:hidden"
         />
         <span className="hidden font-logo text-3xl font-bold xl:inline">
-          Pinned
+          {APP_NAME}
         </span>
       </div>
       <ul className="flex flex-col items-center gap-1 xl:items-stretch">
