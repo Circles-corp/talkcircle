@@ -1,9 +1,10 @@
-import type { RequestHandler, Response } from "express";
+import type { Request, RequestHandler, Response } from "express";
 import { env } from "../../shared/config/env.js";
 import { AppError } from "../../shared/utils/AppError.js";
 import type { PublicUser } from "../users/index.js";
 import { loginSchema, registerSchema } from "./auth.schemas.js";
 import { registerUser } from "./auth.service.js";
+import { isAppClient } from "./clientType.js";
 import { passport } from "./passport.js";
 import {
   clearSessionCookieOptions,
@@ -12,19 +13,29 @@ import {
   signSessionToken,
 } from "./sessionToken.js";
 
-function startSession(res: Response, user: PublicUser): void {
-  res.cookie(
-    SESSION_COOKIE_NAME,
-    signSessionToken(user.id),
-    sessionCookieOptions,
-  );
+interface AuthResponseBody {
+  user: PublicUser;
+  token?: string;
+}
+
+function startSession(
+  req: Request,
+  res: Response,
+  user: PublicUser,
+): AuthResponseBody {
+  const token = signSessionToken(user.id);
+  if (isAppClient(req)) {
+    return { user, token };
+  }
+  res.cookie(SESSION_COOKIE_NAME, token, sessionCookieOptions);
+  return { user };
 }
 
 export const register: RequestHandler = async (req, res) => {
   const input = registerSchema.parse(req.body);
   const user = await registerUser(input, env.REGISTRATION_MODE, new Date());
-  startSession(res, user);
-  res.status(201).json({ user });
+  const body = startSession(req, res, user);
+  res.status(201).json(body);
 };
 
 export const login: RequestHandler = (req, res, next) => {
@@ -48,8 +59,8 @@ export const login: RequestHandler = (req, res, next) => {
         );
         return;
       }
-      startSession(res, user);
-      res.status(200).json({ user });
+      const body = startSession(req, res, user);
+      res.status(200).json(body);
     },
   ) as RequestHandler;
   authenticate(req, res, next);
