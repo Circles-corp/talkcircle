@@ -26,11 +26,19 @@ Open http://localhost:5173. In development the app talks to a mock server (MSW) 
 
 The mock server limits auth requests to 10 per minute, like the real one. Its data resets when the page reloads.
 
+### Run against the real server
+
+1. Start the server on port 4001 (see the root README).
+2. In `client/`, copy `.env.example` to `.env.local`. It sets `VITE_USE_MOCKS=false`.
+3. Restart `npm run dev`.
+
+Vite forwards every `/api` request to http://localhost:4001, so the browser sees one site and the session cookie works. Set `VITE_USE_MOCKS=true` in `.env.local` to go back to mocks.
+
 ## Scripts
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the dev server with the mock API |
+| `npm run dev` | Start the dev server (mock API unless `VITE_USE_MOCKS=false`) |
 | `npm run build` | Typecheck and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Check types |
@@ -45,7 +53,7 @@ The mock server limits auth requests to 10 per minute, like the real one. Its da
 | Variable | Default | Purpose |
 |---|---|---|
 | `VITE_API_URL` | `/api/v1` | Where API requests go |
-| `VITE_USE_MOCKS` | off | Set to `true` to use the mock server in a production build. Development always uses mocks. |
+| `VITE_USE_MOCKS` | on in development, off in builds | `false` turns the mock server off in development; `true` turns it on in a production build |
 
 ## Tests
 
@@ -76,7 +84,6 @@ The server keeps the session in an httpOnly cookie. On load the app asks `/auth/
 
 ## Known limits
 
-- Development always uses mocks. Running against the real server locally needs a mock switch and a Vite proxy, not set up yet.
 - The beta ships as a Capacitor app (spec section 16), which logs in with a Bearer token instead of the cookie. Not set up yet.
 - A web version would need `/api` forwarded to the server on the same site, so the session cookie works in Safari (spec section 6).
-- The Home screen's events come from mocks until the Events API is merged. The circles API is on the server now, but development still uses the mock.
+- The server has no Events API yet. Against the real server, Home shows its error state; events come from mocks until that API exists.
