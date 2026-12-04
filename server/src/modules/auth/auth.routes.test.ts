@@ -75,6 +75,18 @@ beforeEach(() => {
   seedInvite("PINNED01", 5, null);
 });
 
+function tokenFrom(body: unknown): string {
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    !("token" in body) ||
+    typeof body.token !== "string"
+  ) {
+    throw new Error("No token in the response body");
+  }
+  return body.token;
+}
+
 describe("POST /api/v1/auth/register", () => {
   it("creates the user, returns no password data and sets a secure session cookie", async () => {
     const response = await request(app)
@@ -398,5 +410,75 @@ describe("GET /api/v1/auth/me and logout", () => {
     expect(response.status).toBe(204);
     const cleared = sessionCookie(response.get("Set-Cookie"));
     expect(cleared).toContain("Expires=Thu, 01 Jan 1970");
+  });
+});
+
+describe("app clients (X-Client: app)", () => {
+  it("returns a token and sets no cookie when the app registers", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .set("X-Client", "app")
+      .send(VALID);
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ user: { username: "johnnymax" } });
+    expect(tokenFrom(response.body).length).toBeGreaterThan(0);
+    expect(response.get("Set-Cookie")).toBeUndefined();
+  });
+
+  it("returns a token and sets no cookie when the app logs in", async () => {
+    await request(app).post("/api/v1/auth/register").send(VALID);
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .set("X-Client", "app")
+      .send({ email: VALID.email, password: VALID.password });
+
+    expect(response.status).toBe(200);
+    expect(tokenFrom(response.body).length).toBeGreaterThan(0);
+    expect(response.get("Set-Cookie")).toBeUndefined();
+  });
+
+  it("lets the app use its token as a Bearer token", async () => {
+    const registered = await request(app)
+      .post("/api/v1/auth/register")
+      .set("X-Client", "app")
+      .send(VALID);
+    const response = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${tokenFrom(registered.body)}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ user: { username: "johnnymax" } });
+  });
+
+  it("never returns the token to the web", async () => {
+    const registered = await request(app)
+      .post("/api/v1/auth/register")
+      .send(VALID);
+    const loggedIn = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: VALID.email, password: VALID.password });
+
+    expect(registered.body).not.toHaveProperty("token");
+    expect(loggedIn.body).not.toHaveProperty("token");
+  });
+
+  it("ignores capital letters and spaces in the header", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .set("X-Client", " App ")
+      .send(VALID);
+
+    expect(tokenFrom(response.body).length).toBeGreaterThan(0);
+  });
+
+  it("treats any other header value as the web", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .set("X-Client", "web")
+      .send(VALID);
+
+    expect(response.body).not.toHaveProperty("token");
+    expect(sessionCookie(response.get("Set-Cookie"))).toContain("HttpOnly");
   });
 });
