@@ -24,12 +24,12 @@ export const appRoutes: RouteObject[] = [
     HydrateFallback: PageLoading,
     children: [
       {
-        path: ROUTES.landing,
-        lazy: () => loadPage(() => import("../pages/LandingPage.tsx")),
-      },
-      {
         Component: GuestOnly,
         children: [
+          {
+            path: ROUTES.landing,
+            lazy: () => loadPage(() => import("../pages/LandingPage.tsx")),
+          },
           {
             path: ROUTES.login,
             lazy: () => loadPage(() => import("../pages/LogInPage.tsx")),
