@@ -14,7 +14,7 @@ export default function LandingPage(): JSX.Element {
           Invite-only beta
         </span>
         <div className="flex flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
-          <LogoMark size={LOGO_SIZE} background="cork" />
+          <LogoMark size={LOGO_SIZE} />
           <h1 className="font-display text-[32px] leading-tight font-extrabold tracking-tight">
             Join {APP_NAME}
           </h1>
