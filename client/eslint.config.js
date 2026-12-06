@@ -6,7 +6,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 
 export default defineConfig(
-    { ignores: ["dist/"] },
+    { ignores: ["dist/", "ios/", "android/"] },
     js.configs.recommended,
     tseslint.configs.recommendedTypeChecked,
     reactHooks.configs.flat.recommended,
