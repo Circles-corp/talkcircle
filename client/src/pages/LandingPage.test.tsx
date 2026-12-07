@@ -19,7 +19,7 @@ describe("welcome screen", () => {
   it("invites a signed-out visitor to join or log in", async () => {
     renderRoute("/");
 
-    await screen.findByRole("heading", { name: "Join Tag-in" });
+    await screen.findByRole("heading", { name: "Join Tagin" });
     expect(
       screen
         .getByRole("link", { name: "Join with an invite" })
@@ -57,6 +57,6 @@ describe("welcome screen", () => {
     server.use(http.get(`${API}/auth/me`, () => HttpResponse.error()));
     renderRoute("/");
 
-    await screen.findByRole("heading", { name: "Join Tag-in" });
+    await screen.findByRole("heading", { name: "Join Tagin" });
   });
 });

@@ -1,6 +1,6 @@
-# Contributing to Tag-in
+# Contributing to Tagin
 
-Thanks for helping build Tag-in. These rules keep the codebase consistent, safe and
+Thanks for helping build Tagin. These rules keep the codebase consistent, safe and
 easy to review. Pull requests that don't follow them will be asked to change before merging.
 
 ## Before you start
