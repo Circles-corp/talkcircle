@@ -1,4 +1,4 @@
-# Tag-in
+# Tagin
 
 Where fans talk about football, films and books. Fans join circles for the clubs, films and books they love, post and comment, chat live inside their circles and message each other directly.
 

@@ -1,6 +1,6 @@
-# Tag-in client
+# Tagin client
 
-The web app for Tag-in: fan circles for football, films and books. React 19, TypeScript (strict), Vite, Redux Toolkit Query, React Router and Tailwind CSS 4.
+The web app for Tagin: fan circles for football, films and books. React 19, TypeScript (strict), Vite, Redux Toolkit Query, React Router and Tailwind CSS 4.
 
 ## Requirements
 

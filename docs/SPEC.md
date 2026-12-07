@@ -1,6 +1,6 @@
-# Tag-in — Project Spec
+# Tagin — Project Spec
 
-Tag-in is where fans talk. Users join fan communities ("circles") for movies, books and
+Tagin is where fans talk. Users join fan communities ("circles") for movies, books and
 football, follow other fans, post and discuss in circles, and chat live with other members.
 
 ## 1. Scope
@@ -835,7 +835,7 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
   opens on Home. The Three.js hero stays only if it runs smoothly on mid-range Android
   phones; otherwise a still image
 - Invite links open the app directly (iOS universal links, Android App Links). These need
-  the Tag-in domain; until then testers type their invite code
+  the Tagin domain; until then testers type their invite code
 
 ### Report
 - A Report button on every post, comment, chat message (circle and direct) and profile
@@ -867,7 +867,7 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
   the main defence
 
 ### Contact
-- Tag-in's product email (on the Tag-in domain) in Settings and on the App Store and
+- Tagin's product email (on the Tagin domain) in Settings and on the App Store and
   Play listings
 
 ### Models
@@ -890,5 +890,5 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
 | Hidden at 3 reports | Groups mass-report someone to silence them | Weight reports by account age and history |
 
 ### Open questions
-- The Tag-in domain: needed for the product email and for invite links that open the app
+- The Tagin domain: needed for the product email and for invite links that open the app
 - The founders' review rota
