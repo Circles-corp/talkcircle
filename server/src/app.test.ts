@@ -43,6 +43,31 @@ describe("app", () => {
     );
   });
 
+  it("allows the iOS and Android app origins", async () => {
+    for (const origin of ["capacitor://localhost", "https://localhost"]) {
+      const response = await request(app)
+        .get("/api/health")
+        .set("Origin", origin);
+      expect(response.get("Access-Control-Allow-Origin")).toBe(origin);
+      expect(response.get("Access-Control-Allow-Credentials")).toBe("true");
+    }
+  });
+
+  it("lets the app send its token and client headers", async () => {
+    const response = await request(app)
+      .options("/api/v1/auth/me")
+      .set("Origin", "capacitor://localhost")
+      .set("Access-Control-Request-Method", "GET")
+      .set("Access-Control-Request-Headers", "authorization,x-client");
+    expect(response.status).toBe(204);
+    expect(response.get("Access-Control-Allow-Origin")).toBe(
+      "capacitor://localhost",
+    );
+    expect(response.get("Access-Control-Allow-Headers")).toBe(
+      "authorization,x-client",
+    );
+  });
+
   it("sets security headers and hides the framework", async () => {
     const response = await request(app).get("/api/health");
     expect(response.get("X-Content-Type-Options")).toBe("nosniff");
