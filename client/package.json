@@ -15,12 +15,15 @@
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:app": "tsc -b && vite build --mode app",
+    "sync:ios": "cap sync ios"
   },
   "dependencies": {
     "@capacitor/core": "^9.1.0",
     "@capacitor/ios": "^9.1.0",
     "@reduxjs/toolkit": "^2.14.0",
+    "capacitor-secure-storage-plugin": "^0.15.0",
     "lucide": "^1.63.0",
     "lucide-react": "^1.63.0",
     "react": "^19.3.1",
