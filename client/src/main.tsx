@@ -7,6 +7,7 @@ import { router } from "./app/router.ts";
 import { store } from "./app/store.ts";
 import { startThemeSync } from "./lib/theme.ts";
 import { shouldUseMocks } from "./lib/mockMode.ts";
+import { loadSessionToken } from "./lib/sessionToken.ts";
 
 const rootElement = document.getElementById("root");
 
@@ -22,6 +23,11 @@ async function enableMocking(): Promise<void> {
   await worker.start({ onUnhandledFrame: "bypass" });
 }
 
+async function prepareApp(): Promise<void> {
+  await loadSessionToken();
+  await enableMocking();
+}
+
 function renderApp(element: HTMLElement): void {
   createRoot(element).render(
     <StrictMode>
@@ -34,9 +40,9 @@ function renderApp(element: HTMLElement): void {
 
 startThemeSync();
 
-enableMocking()
+prepareApp()
   .catch((error: unknown) => {
-    console.error("The mock API could not start.", error);
+    console.error("The app could not finish starting.", error);
   })
   .finally(() => {
     renderApp(rootElement);

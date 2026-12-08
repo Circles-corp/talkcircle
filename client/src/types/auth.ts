@@ -11,6 +11,7 @@ export interface PublicUser {
 
 export interface AuthResponse {
   user: PublicUser;
+  token?: string;
 }
 
 export interface SessionResponse {

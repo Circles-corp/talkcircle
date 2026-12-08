@@ -1,3 +1,11 @@
+import { applyAppHeaders } from "../lib/authHeaders.ts";
+import { isNativeApp } from "../lib/platform.ts";
+import {
+  clearSessionToken,
+  getSessionToken,
+  saveSessionToken,
+} from "../lib/sessionToken.ts";
+
 import {
   createApi,
   fetchBaseQuery,
@@ -28,6 +36,8 @@ const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
   credentials: "include",
   timeout: REQUEST_TIMEOUT_MS,
+  prepareHeaders: (headers) =>
+    applyAppHeaders(headers, isNativeApp(), getSessionToken()),
 });
 
 const baseQuery: BaseQueryFn<
@@ -37,12 +47,23 @@ const baseQuery: BaseQueryFn<
 > = async (args, queryApi, extraOptions) => {
   const result = await rawBaseQuery(args, queryApi, extraOptions);
   if (result.error !== undefined && result.error.status === 401) {
+    await clearSessionToken();
     void queryApi.dispatch(
       api.util.upsertQueryData("getSession", undefined, { user: null }),
     );
   }
   return result;
 };
+
+async function rememberSession(
+  response: AuthResponse,
+): Promise<SessionResponse> {
+  if (typeof response.token === "string") {
+    await saveSessionToken(response.token);
+  }
+  return { user: response.user };
+}
+
 interface SetGoingArgs {
   id: string;
   going: boolean;
@@ -95,8 +116,9 @@ export const api = createApi({
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
+          const session = await rememberSession(data);
           void dispatch(
-            api.util.upsertQueryData("getSession", undefined, data),
+            api.util.upsertQueryData("getSession", undefined, session),
           );
         } catch {
           return;
@@ -109,8 +131,9 @@ export const api = createApi({
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
+          const session = await rememberSession(data);
           void dispatch(
-            api.util.upsertQueryData("getSession", undefined, data),
+            api.util.upsertQueryData("getSession", undefined, session),
           );
         } catch {
           return;
@@ -120,11 +143,16 @@ export const api = createApi({
     logout: build.mutation<null, void>({
       query: () => ({ url: "/auth/logout", method: "POST" }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        let serverConfirmed = true;
         try {
           await queryFulfilled;
         } catch {
+          serverConfirmed = false;
+        }
+        if (!serverConfirmed && !isNativeApp()) {
           return;
         }
+        await clearSessionToken();
         dispatch(api.util.resetApiState());
         void dispatch(
           api.util.upsertQueryData("getSession", undefined, { user: null }),
