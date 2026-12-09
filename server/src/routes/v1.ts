@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authRouter } from "../modules/auth/index.js";
 import { circlesRouter } from "../modules/circles/index.js";
+import { profilesRouter } from "../modules/profiles/index.js";
 
 export const v1Router: Router = Router();
 
@@ -10,3 +11,4 @@ v1Router.get("/", (_req, res) => {
 
 v1Router.use("/auth", authRouter);
 v1Router.use("/circles", circlesRouter);
+v1Router.use("/users", profilesRouter);

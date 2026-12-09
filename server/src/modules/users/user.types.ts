@@ -21,4 +21,19 @@ export interface UserCredentials {
   passwordHash: string;
 }
 
+export interface UserProfile {
+  id: string;
+  username: string;
+  displayName: string;
+  bio: string;
+  followerCount: number;
+  followingCount: number;
+  createdAt: string;
+}
+
+export interface ProfileUpdate {
+  displayName?: string;
+  bio?: string;
+}
+
 export type DuplicateUserField = "email" | "username";
