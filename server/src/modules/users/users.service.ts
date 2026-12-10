@@ -1,5 +1,7 @@
+import type { ClientSession } from "mongoose";
 import { AppError } from "../../shared/utils/AppError.js";
 import {
+  changeFollowCounts,
   duplicateUserField,
   findCredentialsByEmail,
   findUserById,
@@ -8,6 +10,7 @@ import {
   updateUserProfile,
 } from "./user.repository.js";
 import type {
+  FollowDelta,
   NewUser,
   ProfileUpdate,
   PublicUser,
@@ -85,4 +88,13 @@ export async function updateProfile(
     throw AppError.unauthorized();
   }
   return user;
+}
+
+export function updateFollowCounts(
+  followerId: string,
+  followingId: string,
+  delta: FollowDelta,
+  session?: ClientSession,
+): Promise<void> {
+  return changeFollowCounts(followerId, followingId, delta, session);
 }

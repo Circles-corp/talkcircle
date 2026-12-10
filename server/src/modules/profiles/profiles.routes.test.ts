@@ -22,6 +22,16 @@ vi.mock("../users/user.repository.js", async (importOriginal) => {
     findUserByUsername: fakes.findUserByUsername,
     insertUser: fakes.insertUser,
     updateUserProfile: fakes.updateUserProfile,
+    changeFollowCounts: fakes.changeFollowCounts,
+  };
+});
+
+vi.mock("./follow.repository.js", async () => {
+  const fakes = await import("../../test/fakeStores.js");
+  return {
+    isFollowing: fakes.isFakeFollowing,
+    insertFollow: fakes.insertFakeFollow,
+    deleteFollow: fakes.deleteFakeFollow,
   };
 });
 
@@ -88,6 +98,7 @@ describe("GET /api/v1/users/:username", () => {
         bio: "",
         followerCount: 0,
         followingCount: 0,
+        isFollowing: false,
       },
     });
     expect(JSON.stringify(response.body)).not.toContain("@example.com");
@@ -141,18 +152,18 @@ describe("PATCH /api/v1/users/me", () => {
     const response = await request(app)
       .patch("/api/v1/users/me")
       .set("Authorization", `Bearer ${token}`)
-      .send({ displayName: "  Ada  ", bio: "  Super Eagles till I die  " });
+      .send({ displayName: "  Ada  ", bio: "Super Eagles for life" });
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
-      user: { displayName: "Ada", bio: "Super Eagles till I die" },
+      user: { displayName: "Ada", bio: "Super Eagles for life" },
     });
 
     const profile = await request(app)
       .get("/api/v1/users/adafan")
       .set("Authorization", `Bearer ${token}`);
     expect(profile.body).toMatchObject({
-      profile: { displayName: "Ada", bio: "Super Eagles till I die" },
+      profile: { displayName: "Ada", bio: "Super Eagles for life" },
     });
   });
 

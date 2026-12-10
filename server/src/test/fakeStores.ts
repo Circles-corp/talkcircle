@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { CircleItem } from "../modules/circles/index.js";
 import type {
+  FollowDelta,
   NewUser,
   ProfileUpdate,
   PublicUser,
@@ -22,12 +23,14 @@ const users = new Map<string, StoredUser>();
 const invites = new Map<string, StoredInvite>();
 const circles = new Map<string, CircleItem>();
 const memberships = new Set<string>();
+const follows = new Set<string>();
 
 export function resetFakeStores(): void {
   users.clear();
   invites.clear();
   circles.clear();
   memberships.clear();
+  follows.clear();
 }
 
 export function seedFakeCircle(circle: CircleItem): void {
@@ -215,6 +218,54 @@ export function insertUser(input: NewUser): Promise<PublicUser> {
   };
   users.set(id, { user, passwordHash: input.passwordHash });
   return Promise.resolve(user);
+}
+
+export function changeFollowCounts(
+  followerId: string,
+  followingId: string,
+  delta: FollowDelta,
+): Promise<void> {
+  const follower = users.get(followerId);
+  const following = users.get(followingId);
+  if (follower !== undefined) {
+    follower.user = {
+      ...follower.user,
+      followingCount: Math.max(0, follower.user.followingCount + delta),
+    };
+  }
+  if (following !== undefined) {
+    following.user = {
+      ...following.user,
+      followerCount: Math.max(0, following.user.followerCount + delta),
+    };
+  }
+  return Promise.resolve();
+}
+
+export function isFakeFollowing(
+  followerId: string,
+  followingId: string,
+): Promise<boolean> {
+  return Promise.resolve(follows.has(`${followerId}:${followingId}`));
+}
+
+export function insertFakeFollow(
+  followerId: string,
+  followingId: string,
+): Promise<boolean> {
+  const key = `${followerId}:${followingId}`;
+  if (follows.has(key)) {
+    return Promise.resolve(false);
+  }
+  follows.add(key);
+  return Promise.resolve(true);
+}
+
+export function deleteFakeFollow(
+  followerId: string,
+  followingId: string,
+): Promise<boolean> {
+  return Promise.resolve(follows.delete(`${followerId}:${followingId}`));
 }
 
 export function claimInviteCode(code: string, now: Date): Promise<boolean> {

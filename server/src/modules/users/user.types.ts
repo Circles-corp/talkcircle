@@ -36,4 +36,6 @@ export interface ProfileUpdate {
   bio?: string;
 }
 
+export type FollowDelta = 1 | -1;
+
 export type DuplicateUserField = "email" | "username";

@@ -1,14 +1,6 @@
 import { type ClientSession, Types } from "mongoose";
+import { isDuplicateKeyError } from "../../shared/utils/transaction.js";
 import { MembershipModel } from "./membership.model.js";
-
-export function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === 11000
-  );
-}
 
 export async function ensureMembershipIndexes(): Promise<void> {
   await MembershipModel.createIndexes();
