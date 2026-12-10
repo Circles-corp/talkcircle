@@ -3,9 +3,17 @@ import {
   duplicateUserField,
   findCredentialsByEmail,
   findUserById,
+  findUserByUsername,
   insertUser,
+  updateUserProfile,
 } from "./user.repository.js";
-import type { NewUser, PublicUser, UserCredentials } from "./user.types.js";
+import type {
+  NewUser,
+  ProfileUpdate,
+  PublicUser,
+  UserCredentials,
+  UserProfile,
+} from "./user.types.js";
 
 export function getUserById(id: string): Promise<PublicUser | null> {
   return findUserById(id);
@@ -34,4 +42,47 @@ export async function createUser(input: NewUser): Promise<PublicUser> {
     }
     throw error;
   }
+}
+
+export function toProfile(user: PublicUser): UserProfile {
+  return {
+    id: user.id,
+    username: user.username,
+    displayName: user.displayName,
+    bio: user.bio,
+    followerCount: user.followerCount,
+    followingCount: user.followingCount,
+    createdAt: user.createdAt,
+  };
+}
+
+export async function getProfileByUsername(
+  username: string,
+): Promise<UserProfile> {
+  const user = await findUserByUsername(username);
+  if (user === null) {
+    throw AppError.notFound("No one has that username.");
+  }
+  return toProfile(user);
+}
+
+export async function updateProfile(
+  userId: string,
+  update: ProfileUpdate,
+): Promise<PublicUser> {
+  const changes: ProfileUpdate = {};
+  if (update.displayName !== undefined) {
+    changes.displayName = update.displayName;
+  }
+  if (update.bio !== undefined) {
+    changes.bio = update.bio;
+  }
+  if (Object.keys(changes).length === 0) {
+    throw AppError.badRequest("Send a display name or a bio to change.");
+  }
+  const user = await updateUserProfile(userId, changes);
+  if (user === null) {
+    throw AppError.unauthorized();
+  }
+  return user;
 }

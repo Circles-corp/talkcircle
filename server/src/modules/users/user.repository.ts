@@ -3,6 +3,7 @@ import { UserModel, type UserRecord } from "./user.model.js";
 import type {
   DuplicateUserField,
   NewUser,
+  ProfileUpdate,
   PublicUser,
   UserCredentials,
 } from "./user.types.js";
@@ -46,6 +47,30 @@ export async function findCredentialsByEmail(
 export async function insertUser(input: NewUser): Promise<PublicUser> {
   const created = await UserModel.create(input);
   return toPublicUser(created.toObject<LeanUser>());
+}
+
+export async function findUserByUsername(
+  username: string,
+): Promise<PublicUser | null> {
+  const user = await UserModel.findOne({ username }).lean<LeanUser>().exec();
+  return user === null ? null : toPublicUser(user);
+}
+
+export async function updateUserProfile(
+  id: string,
+  update: ProfileUpdate,
+): Promise<PublicUser | null> {
+  if (!Types.ObjectId.isValid(id)) {
+    return null;
+  }
+  const user = await UserModel.findByIdAndUpdate(
+    id,
+    { $set: update },
+    { returnDocument: "after", runValidators: true },
+  )
+    .lean<LeanUser>()
+    .exec();
+  return user === null ? null : toPublicUser(user);
 }
 
 export function duplicateUserField(error: unknown): DuplicateUserField | null {

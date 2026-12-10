@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { CircleItem } from "../modules/circles/index.js";
 import type {
   NewUser,
+  ProfileUpdate,
   PublicUser,
   UserCredentials,
 } from "../modules/users/index.js";
@@ -143,6 +144,29 @@ export function deleteUserByEmail(email: string): void {
 export function findUserById(id: string): Promise<PublicUser | null> {
   const stored = users.get(id);
   return Promise.resolve(stored === undefined ? null : stored.user);
+}
+
+export function findUserByUsername(
+  username: string,
+): Promise<PublicUser | null> {
+  for (const stored of users.values()) {
+    if (stored.user.username === username) {
+      return Promise.resolve(stored.user);
+    }
+  }
+  return Promise.resolve(null);
+}
+
+export function updateUserProfile(
+  id: string,
+  update: ProfileUpdate,
+): Promise<PublicUser | null> {
+  const stored = users.get(id);
+  if (stored === undefined) {
+    return Promise.resolve(null);
+  }
+  stored.user = { ...stored.user, ...update };
+  return Promise.resolve(stored.user);
 }
 
 export function findCredentialsByEmail(
