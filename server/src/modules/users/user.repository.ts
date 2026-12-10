@@ -1,7 +1,8 @@
-import { Types } from "mongoose";
+import { type ClientSession, Types } from "mongoose";
 import { UserModel, type UserRecord } from "./user.model.js";
 import type {
   DuplicateUserField,
+  FollowDelta,
   NewUser,
   ProfileUpdate,
   PublicUser,
@@ -71,6 +72,39 @@ export async function updateUserProfile(
     .lean<LeanUser>()
     .exec();
   return user === null ? null : toPublicUser(user);
+}
+
+type FollowCountField = "followerCount" | "followingCount";
+
+async function adjustFollowCount(
+  id: string,
+  field: FollowCountField,
+  delta: FollowDelta,
+  session?: ClientSession,
+): Promise<void> {
+  const _id = new Types.ObjectId(id);
+  const filter = delta > 0 ? { _id } : { _id, [field]: { $gt: 0 } };
+  const query = UserModel.updateOne(filter, { $inc: { [field]: delta } });
+  if (session !== undefined) {
+    query.session(session);
+  }
+  await query.exec();
+}
+
+export async function changeFollowCounts(
+  followerId: string,
+  followingId: string,
+  delta: FollowDelta,
+  session?: ClientSession,
+): Promise<void> {
+  if (
+    !Types.ObjectId.isValid(followerId) ||
+    !Types.ObjectId.isValid(followingId)
+  ) {
+    return;
+  }
+  await adjustFollowCount(followerId, "followingCount", delta, session);
+  await adjustFollowCount(followingId, "followerCount", delta, session);
 }
 
 export function duplicateUserField(error: unknown): DuplicateUserField | null {

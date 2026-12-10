@@ -1,6 +1,8 @@
-import mongoose from "mongoose";
-import { isDBConnected } from "../../shared/config/db.js";
 import { AppError } from "../../shared/utils/AppError.js";
+import {
+  isDuplicateKeyError,
+  runInTransaction,
+} from "../../shared/utils/transaction.js";
 import {
   decrementMemberCount,
   ensureCircleIndexes,
@@ -17,7 +19,6 @@ import {
   ensureMembershipIndexes,
   findUserCircleIds,
   insertMembership,
-  isDuplicateKeyError,
   isUserMember,
 } from "./membership.repository.js";
 
@@ -31,42 +32,6 @@ function toPublicCircle(circle: CircleItem, isMember: boolean): PublicCircle {
     memberCount: Math.max(0, circle.memberCount),
     isMember,
   };
-}
-
-function isTransactionsUnsupportedError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null) {
-    return false;
-  }
-  if ("code" in error && error.code === 20) {
-    return true;
-  }
-  if ("message" in error && typeof error.message === "string") {
-    return (
-      error.message.includes("Transaction numbers are only allowed") ||
-      error.message.includes("does not support retryable writes")
-    );
-  }
-  return false;
-}
-
-async function runInTransaction<T>(
-  work: (session?: mongoose.ClientSession) => Promise<T>,
-): Promise<T> {
-  if (!isDBConnected()) {
-    return work(undefined);
-  }
-
-  const session = await mongoose.startSession();
-  try {
-    return await session.withTransaction(() => work(session));
-  } catch (error) {
-    if (isTransactionsUnsupportedError(error)) {
-      return work(undefined);
-    }
-    throw error;
-  } finally {
-    await session.endSession();
-  }
 }
 
 export async function seedCircles(): Promise<SeedResult> {
