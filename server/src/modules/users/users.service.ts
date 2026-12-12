@@ -6,6 +6,7 @@ import {
   findCredentialsByEmail,
   findUserById,
   findUserByUsername,
+  findUserSummaries,
   insertUser,
   updateUserProfile,
 } from "./user.repository.js";
@@ -16,6 +17,7 @@ import type {
   PublicUser,
   UserCredentials,
   UserProfile,
+  UserSummary,
 } from "./user.types.js";
 
 export function getUserById(id: string): Promise<PublicUser | null> {
@@ -97,4 +99,8 @@ export function updateFollowCounts(
   session?: ClientSession,
 ): Promise<void> {
   return changeFollowCounts(followerId, followingId, delta, session);
+}
+
+export function getUserSummaries(ids: string[]): Promise<UserSummary[]> {
+  return findUserSummaries(ids);
 }

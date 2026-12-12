@@ -24,6 +24,7 @@ const followSchema = new Schema<FollowRecord>(
 );
 
 followSchema.index({ follower: 1, following: 1 }, { unique: true });
-followSchema.index({ following: 1, createdAt: -1 });
+followSchema.index({ following: 1, _id: -1 });
+followSchema.index({ follower: 1, _id: -1 });
 
 export const FollowModel = model<FollowRecord>("Follow", followSchema);

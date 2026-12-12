@@ -1,16 +1,24 @@
 import { randomUUID } from "node:crypto";
 import type { CircleItem } from "../modules/circles/index.js";
+import type { FollowEdge, FollowSide } from "../modules/profiles/index.js";
 import type {
   FollowDelta,
   NewUser,
   ProfileUpdate,
   PublicUser,
   UserCredentials,
+  UserSummary,
 } from "../modules/users/index.js";
 
 interface StoredUser {
   user: PublicUser;
   passwordHash: string;
+}
+
+interface StoredFollow {
+  id: string;
+  follower: string;
+  following: string;
 }
 
 interface StoredInvite {
@@ -23,14 +31,16 @@ const users = new Map<string, StoredUser>();
 const invites = new Map<string, StoredInvite>();
 const circles = new Map<string, CircleItem>();
 const memberships = new Set<string>();
-const follows = new Set<string>();
+const follows: StoredFollow[] = [];
+let followSequence = 0;
 
 export function resetFakeStores(): void {
   users.clear();
   invites.clear();
   circles.clear();
   memberships.clear();
-  follows.clear();
+  follows.length = 0;
+  followSequence = 0;
 }
 
 export function seedFakeCircle(circle: CircleItem): void {
@@ -242,22 +252,47 @@ export function changeFollowCounts(
   return Promise.resolve();
 }
 
+export function findUserSummaries(ids: string[]): Promise<UserSummary[]> {
+  const summaries: UserSummary[] = [];
+  for (const id of ids) {
+    const stored = users.get(id);
+    if (stored !== undefined) {
+      summaries.push({
+        id: stored.user.id,
+        username: stored.user.username,
+        displayName: stored.user.displayName,
+      });
+    }
+  }
+  return Promise.resolve(summaries);
+}
+
+function findFakeFollowIndex(followerId: string, followingId: string): number {
+  return follows.findIndex(
+    (entry) => entry.follower === followerId && entry.following === followingId,
+  );
+}
+
 export function isFakeFollowing(
   followerId: string,
   followingId: string,
 ): Promise<boolean> {
-  return Promise.resolve(follows.has(`${followerId}:${followingId}`));
+  return Promise.resolve(findFakeFollowIndex(followerId, followingId) !== -1);
 }
 
 export function insertFakeFollow(
   followerId: string,
   followingId: string,
 ): Promise<boolean> {
-  const key = `${followerId}:${followingId}`;
-  if (follows.has(key)) {
+  if (findFakeFollowIndex(followerId, followingId) !== -1) {
     return Promise.resolve(false);
   }
-  follows.add(key);
+  followSequence += 1;
+  follows.push({
+    id: followSequence.toString(16).padStart(24, "0"),
+    follower: followerId,
+    following: followingId,
+  });
   return Promise.resolve(true);
 }
 
@@ -265,7 +300,33 @@ export function deleteFakeFollow(
   followerId: string,
   followingId: string,
 ): Promise<boolean> {
-  return Promise.resolve(follows.delete(`${followerId}:${followingId}`));
+  const index = findFakeFollowIndex(followerId, followingId);
+  if (index === -1) {
+    return Promise.resolve(false);
+  }
+  follows.splice(index, 1);
+  return Promise.resolve(true);
+}
+
+export function findFakeFollowPage(
+  side: FollowSide,
+  userId: string,
+  limit: number,
+  cursor?: string,
+): Promise<FollowEdge[]> {
+  const matching = follows.filter((entry) => {
+    const owner = side === "followers" ? entry.following : entry.follower;
+    if (owner !== userId) {
+      return false;
+    }
+    return cursor === undefined || entry.id < cursor;
+  });
+  const newestFirst = [...matching].sort((a, b) => b.id.localeCompare(a.id));
+  const page = newestFirst.slice(0, limit).map((entry) => ({
+    id: entry.id,
+    userId: side === "followers" ? entry.follower : entry.following,
+  }));
+  return Promise.resolve(page);
 }
 
 export function claimInviteCode(code: string, now: Date): Promise<boolean> {

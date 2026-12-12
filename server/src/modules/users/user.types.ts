@@ -31,6 +31,12 @@ export interface UserProfile {
   createdAt: string;
 }
 
+export interface UserSummary {
+  id: string;
+  username: string;
+  displayName: string;
+}
+
 export interface ProfileUpdate {
   displayName?: string;
   bio?: string;

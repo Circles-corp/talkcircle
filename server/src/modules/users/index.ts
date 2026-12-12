@@ -3,6 +3,7 @@ export {
   getCredentialsByEmail,
   getProfileByUsername,
   getUserById,
+  getUserSummaries,
   updateFollowCounts,
   updateProfile,
 } from "./users.service.js";
@@ -13,4 +14,5 @@ export type {
   PublicUser,
   UserCredentials,
   UserProfile,
+  UserSummary,
 } from "./user.types.js";
