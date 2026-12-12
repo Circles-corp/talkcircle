@@ -7,6 +7,7 @@ import type {
   ProfileUpdate,
   PublicUser,
   UserCredentials,
+  UserSummary,
 } from "./user.types.js";
 
 type LeanUser = UserRecord & { _id: Types.ObjectId };
@@ -55,6 +56,36 @@ export async function findUserByUsername(
 ): Promise<PublicUser | null> {
   const user = await UserModel.findOne({ username }).lean<LeanUser>().exec();
   return user === null ? null : toPublicUser(user);
+}
+
+export async function findUserSummaries(ids: string[]): Promise<UserSummary[]> {
+  const validIds = ids.filter((id) => Types.ObjectId.isValid(id));
+  if (validIds.length === 0) {
+    return [];
+  }
+  const users = await UserModel.find({
+    _id: { $in: validIds.map((id) => new Types.ObjectId(id)) },
+  })
+    .select("username displayName")
+    .lean<LeanUser[]>()
+    .exec();
+  const byId = new Map<string, UserSummary>();
+  for (const user of users) {
+    const id = user._id.toString();
+    byId.set(id, {
+      id,
+      username: user.username,
+      displayName: user.displayName,
+    });
+  }
+  const ordered: UserSummary[] = [];
+  for (const id of validIds) {
+    const summary = byId.get(id);
+    if (summary !== undefined) {
+      ordered.push(summary);
+    }
+  }
+  return ordered;
 }
 
 export async function updateUserProfile(

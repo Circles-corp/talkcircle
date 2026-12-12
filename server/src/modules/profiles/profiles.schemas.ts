@@ -24,5 +24,22 @@ export const updateProfileSchema = z
   })
   .strict();
 
+export const FOLLOW_LIST_MAX = 50;
+export const FOLLOW_LIST_DEFAULT = 20;
+
+export const followListQuerySchema = z.object({
+  limit: z.coerce
+    .number()
+    .int("Limit must be a whole number")
+    .min(1, "Limit must be at least 1")
+    .max(FOLLOW_LIST_MAX, `Limit must be ${FOLLOW_LIST_MAX} or fewer`)
+    .default(FOLLOW_LIST_DEFAULT),
+  cursor: z
+    .string()
+    .regex(/^[a-f0-9]{24}$/, "That cursor is not valid.")
+    .optional(),
+});
+
 export type UsernameParams = z.infer<typeof usernameParamSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type FollowListQuery = z.infer<typeof followListQuerySchema>;

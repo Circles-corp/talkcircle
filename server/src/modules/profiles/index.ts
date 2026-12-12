@@ -1,2 +1,7 @@
 export { profilesRouter } from "./profiles.routes.js";
-export type { ProfileView } from "./profiles.types.js";
+export type {
+  FollowEdge,
+  FollowListPage,
+  FollowSide,
+  ProfileView,
+} from "./profiles.types.js";

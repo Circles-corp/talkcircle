@@ -1,6 +1,7 @@
 import { type ClientSession, Types } from "mongoose";
 import { isDuplicateKeyError } from "../../shared/utils/transaction.js";
-import { FollowModel } from "./follow.model.js";
+import { FollowModel, type FollowRecord } from "./follow.model.js";
+import type { FollowEdge, FollowSide } from "./profiles.types.js";
 
 function bothValid(followerId: string, followingId: string): boolean {
   return (
@@ -64,4 +65,38 @@ export async function deleteFollow(
   }
   const result = await query.exec();
   return result.deletedCount === 1;
+}
+
+type LeanFollow = FollowRecord & { _id: Types.ObjectId };
+
+export async function findFollowPage(
+  side: FollowSide,
+  userId: string,
+  limit: number,
+  cursor?: string,
+): Promise<FollowEdge[]> {
+  if (!Types.ObjectId.isValid(userId)) {
+    return [];
+  }
+  const owner = new Types.ObjectId(userId);
+  const filter: Record<string, unknown> =
+    side === "followers" ? { following: owner } : { follower: owner };
+  if (cursor !== undefined) {
+    if (!Types.ObjectId.isValid(cursor)) {
+      return [];
+    }
+    filter._id = { $lt: new Types.ObjectId(cursor) };
+  }
+  const follows = await FollowModel.find(filter)
+    .sort({ _id: -1 })
+    .limit(limit)
+    .lean<LeanFollow[]>()
+    .exec();
+  return follows.map((follow) => ({
+    id: follow._id.toString(),
+    userId:
+      side === "followers"
+        ? follow.follower.toString()
+        : follow.following.toString(),
+  }));
 }

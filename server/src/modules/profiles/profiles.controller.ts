@@ -2,14 +2,17 @@ import type { RequestHandler } from "express";
 import { AppError } from "../../shared/utils/AppError.js";
 import { updateProfile } from "../users/index.js";
 import {
+  followListQuerySchema,
   updateProfileSchema,
   usernameParamSchema,
 } from "./profiles.schemas.js";
 import {
   followUser,
   getProfileView,
+  listFollows,
   unfollowUser,
 } from "./profiles.service.js";
+import type { FollowSide } from "./profiles.types.js";
 
 export const getProfile: RequestHandler = async (req, res, next) => {
   try {
@@ -70,3 +73,19 @@ export const unfollow: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
+
+function listHandler(side: FollowSide): RequestHandler {
+  return async (req, res, next) => {
+    try {
+      const params = usernameParamSchema.parse(req.params);
+      const query = followListQuerySchema.parse(req.query);
+      const page = await listFollows(side, params.username, query);
+      res.status(200).json(page);
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+export const followers: RequestHandler = listHandler("followers");
+export const following: RequestHandler = listHandler("following");
