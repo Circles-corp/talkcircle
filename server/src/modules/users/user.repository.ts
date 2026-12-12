@@ -19,6 +19,7 @@ function toPublicUser(user: LeanUser): PublicUser {
     email: user.email,
     displayName: user.displayName,
     bio: user.bio,
+    status: user.status ?? "",
     followerCount: user.followerCount,
     followingCount: user.followingCount,
     createdAt: user.createdAt.toISOString(),

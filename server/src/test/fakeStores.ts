@@ -222,6 +222,7 @@ export function insertUser(input: NewUser): Promise<PublicUser> {
     email: input.email,
     displayName: input.displayName,
     bio: "",
+    status: "",
     followerCount: 0,
     followingCount: 0,
     createdAt: new Date().toISOString(),

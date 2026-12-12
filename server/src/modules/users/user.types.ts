@@ -4,6 +4,7 @@ export interface PublicUser {
   email: string;
   displayName: string;
   bio: string;
+  status: string;
   followerCount: number;
   followingCount: number;
   createdAt: string;
@@ -26,6 +27,7 @@ export interface UserProfile {
   username: string;
   displayName: string;
   bio: string;
+  status: string;
   followerCount: number;
   followingCount: number;
   createdAt: string;
@@ -40,6 +42,7 @@ export interface UserSummary {
 export interface ProfileUpdate {
   displayName?: string;
   bio?: string;
+  status?: string;
 }
 
 export type FollowDelta = 1 | -1;

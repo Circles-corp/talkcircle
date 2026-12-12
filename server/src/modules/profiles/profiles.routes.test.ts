@@ -98,6 +98,7 @@ describe("GET /api/v1/users/:username", () => {
         bio: "",
         followerCount: 0,
         followingCount: 0,
+        status: "",
         isFollowing: false,
       },
     });
@@ -178,6 +179,43 @@ describe("PATCH /api/v1/users/me", () => {
     expect(response.body).toMatchObject({
       user: { displayName: "adafan fan", bio: "Books and football" },
     });
+  });
+
+  it("sets a status, shows it on the profile, and clears it", async () => {
+    const token = await signUp("adafan");
+
+    const set = await request(app)
+      .patch("/api/v1/users/me")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ status: "  Watching Nigeria vs Ghana  " });
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject({
+      user: { status: "Watching Nigeria vs Ghana" },
+    });
+
+    const profile = await request(app)
+      .get("/api/v1/users/adafan")
+      .set("Authorization", `Bearer ${token}`);
+    expect(profile.body).toMatchObject({
+      profile: { status: "Watching Nigeria vs Ghana" },
+    });
+
+    const cleared = await request(app)
+      .patch("/api/v1/users/me")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ status: "" });
+    expect(cleared.body).toMatchObject({ user: { status: "" } });
+  });
+
+  it("refuses a status over 60 characters", async () => {
+    const token = await signUp("adafan");
+
+    const response = await request(app)
+      .patch("/api/v1/users/me")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ status: "a".repeat(61) });
+
+    expect(response.status).toBe(400);
   });
 
   it("refuses an empty change", async () => {
