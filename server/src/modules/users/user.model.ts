@@ -6,6 +6,7 @@ export interface UserRecord {
   passwordHash: string;
   displayName: string;
   bio: string;
+  status: string;
   followerCount: number;
   followingCount: number;
   createdAt: Date;
@@ -41,6 +42,7 @@ const userSchema = new Schema<UserRecord>(
       maxlength: 50,
     },
     bio: { type: String, default: "", maxlength: 160 },
+    status: { type: String, default: "", maxlength: 60 },
     followerCount: { type: Number, default: 0, min: 0 },
     followingCount: { type: Number, default: 0, min: 0 },
   },

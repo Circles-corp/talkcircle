@@ -55,6 +55,7 @@ export function toProfile(user: PublicUser): UserProfile {
     username: user.username,
     displayName: user.displayName,
     bio: user.bio,
+    status: user.status,
     followerCount: user.followerCount,
     followingCount: user.followingCount,
     createdAt: user.createdAt,
@@ -82,8 +83,13 @@ export async function updateProfile(
   if (update.bio !== undefined) {
     changes.bio = update.bio;
   }
+  if (update.status !== undefined) {
+    changes.status = update.status;
+  }
   if (Object.keys(changes).length === 0) {
-    throw AppError.badRequest("Send a display name or a bio to change.");
+    throw AppError.badRequest(
+      "Send a display name, a bio or a status to change.",
+    );
   }
   const user = await updateUserProfile(userId, changes);
   if (user === null) {

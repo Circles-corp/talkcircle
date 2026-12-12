@@ -21,6 +21,11 @@ export const updateProfileSchema = z
       .trim()
       .max(160, "Bio must be 160 characters or fewer")
       .optional(),
+    status: z
+      .string()
+      .trim()
+      .max(60, "Status must be 60 characters or fewer")
+      .optional(),
   })
   .strict();
 
