@@ -18,7 +18,7 @@ export function EventCard({ event, now }: EventCardProps): JSX.Element {
       <div
         className={`flex size-16 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
       >
-        <Icon aria-hidden="true" size={26} strokeWidth={1.75} />
+        <Icon aria-hidden="true" size={26} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">

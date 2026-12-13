@@ -5,6 +5,7 @@ export const ROUTES = {
   home: "/home",
   explore: "/explore",
   create: "/create",
+  live: "/live",
   chats: "/chats",
   profile: "/profile",
   userProfile: "/u/:username",

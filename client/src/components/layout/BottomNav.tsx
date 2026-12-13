@@ -1,35 +1,42 @@
 import type { JSX } from "react";
 import { NavLink } from "react-router";
-import { NAV_ITEMS } from "./navItems.ts";
+import { NAV_ICON_EDGE, NAV_ICON_SIZE, NAV_ITEMS } from "./navItems.ts";
 
 export function BottomNav(): JSX.Element {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 rounded-[24px] border border-line bg-raised shadow-[0_8px_24px_rgba(0,0,0,0.18)] md:hidden"
     >
-      <ul className="mx-auto flex max-w-xl justify-around">
+      <ul className="mx-auto flex max-w-xl items-center justify-around px-2 py-1.5">
         {NAV_ITEMS.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
-              className={({ isActive }) =>
-                isActive
-                  ? "flex min-h-14 min-w-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink"
-                  : "flex min-h-14 min-w-16 flex-col items-center justify-center gap-0.5 text-xs text-ink-muted"
-              }
+              aria-label={item.label}
+              className="flex size-11 items-center justify-center"
             >
-              {({ isActive }) => (
-                <>
-                  <item.icon
+              {({ isActive }) => {
+                if (item.isCreate) {
+                  return (
+                    <span className="flex h-8 w-11 items-center justify-center rounded-[10px] bg-ink text-canvas">
+                      <item.icon
+                        aria-hidden="true"
+                        size={NAV_ICON_SIZE}
+                        className={NAV_ICON_EDGE}
+                      />
+                    </span>
+                  );
+                }
+                const Icon = isActive ? item.activeIcon : item.icon;
+                return (
+                  <Icon
                     aria-hidden="true"
-                    size={24}
-                    strokeWidth={isActive ? 2.5 : 2}
-                    className={isActive ? "text-accent" : "text-icon-muted"}
+                    size={NAV_ICON_SIZE}
+                    className={`${NAV_ICON_EDGE} ${isActive ? "text-ink" : "text-ink-muted"}`}
                   />
-                  <span>{item.label}</span>
-                </>
-              )}
+                );
+              }}
             </NavLink>
           </li>
         ))}

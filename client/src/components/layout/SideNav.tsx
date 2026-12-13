@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { NavLink } from "react-router";
 import { APP_NAME } from "../../app/brand.ts";
-import { NAV_ITEMS } from "./navItems.ts";
+import { NAV_ICON_EDGE, NAV_ICON_SIZE, NAV_ITEMS } from "./navItems.ts";
 
 export function SideNav(): JSX.Element {
   return (
@@ -26,21 +26,23 @@ export function SideNav(): JSX.Element {
               aria-label={item.label}
               className={({ isActive }) =>
                 isActive
-                  ? "flex min-h-12 min-w-12 items-center justify-center gap-4 rounded-full px-3 font-semibold text-ink xl:justify-start"
+                  ? "flex min-h-12 min-w-12 items-center justify-center gap-4 rounded-full px-3 font-medium text-ink xl:justify-start"
                   : "flex min-h-12 min-w-12 items-center justify-center gap-4 rounded-full px-3 text-ink-muted hover:bg-surface xl:justify-start"
               }
             >
-              {({ isActive }) => (
-                <>
-                  <item.icon
-                    aria-hidden="true"
-                    size={24}
-                    strokeWidth={isActive ? 2.5 : 2}
-                    className={isActive ? "text-accent" : "text-icon-muted"}
-                  />
-                  <span className="hidden xl:inline">{item.label}</span>
-                </>
-              )}
+              {({ isActive }) => {
+                const Icon = isActive ? item.activeIcon : item.icon;
+                return (
+                  <>
+                    <Icon
+                      aria-hidden="true"
+                      size={NAV_ICON_SIZE}
+                      className={NAV_ICON_EDGE}
+                    />
+                    <span className="hidden xl:inline">{item.label}</span>
+                  </>
+                );
+              }}
             </NavLink>
           </li>
         ))}

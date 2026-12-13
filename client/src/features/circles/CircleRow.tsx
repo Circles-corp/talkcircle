@@ -24,7 +24,7 @@ export function CircleRow({ circle }: CircleRowProps): JSX.Element {
           aria-hidden="true"
           className={`flex size-12 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
         >
-          <Icon size={22} strokeWidth={1.75} />
+          <Icon size={22} />
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-display font-semibold">
