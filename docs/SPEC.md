@@ -49,6 +49,9 @@ by likes received, a setting to hide your own badges, a consistent cross-device 
 See section 10 for the retention roadmap and section 11 for avatars, the wardrobe
 shop, crafts and friendships, section 12 for direct messages, section 13 for video posts and section 14 for post types.
 
+Reading and writing (stories, Tagin cash and Tagin +) is in section 17; its phase is not
+decided yet.
+
 ## 2. Stack
 Client: Vite, React 19, TypeScript (strict), Redux Toolkit + RTK Query, React Router,
 Tailwind CSS, lucide-react, MSW (mock API), React Toastify, emoji-picker-react,
@@ -892,3 +895,180 @@ and layout when opened. "Ehen!" is the label of the like button (Likes, section 
 ### Open questions
 - The Tagin domain: needed for the product email and for invite links that open the app
 - The founders' review rota
+
+## 17. Reading and writing
+
+Stories sit beside circles. Readers read free stories, public-domain classics and web
+serials; writers publish their own work and earn from it.
+
+### Scope
+- Phase: not decided yet (see Open questions). Needs Report and Block (section 16),
+  in-app purchase (Tagin cash and Tagin +) and an ad provider first.
+- Story kinds: web serial, novel, novella, short story.
+- Sources: stories by writers on Tagin (free with ads, or with paid chapters),
+  public-domain classics added by the team, and web serials published chapter by chapter.
+- Report (section 16) also covers stories, chapters and chapter comments, with one more
+  reason: copyright. Block (section 16) also hides a blocked user's stories and comments.
+
+### For readers
+- Read free ad-supported stories, public-domain classics and web serials.
+- Reading settings: font, text size, line and paragraph spacing, and contrast (light,
+  dark, sepia, high contrast). Saved on the device, like Appearance (section 6).
+- Chapter comments: same rules as post comments (section 6): replies one level deep,
+  edit and delete your own; the writer can delete any comment on their chapters.
+- Inline comments: a reader comments on one paragraph. A small count in the margin
+  shows how many comments a paragraph has; tapping it opens that paragraph's thread.
+- Tagin cash: Tagin's in-app currency. Readers spend Tagin cash to unlock paid chapters.
+- Tagin +: a subscription that removes ads. Paid chapters still need Tagin cash.
+- Reading progress is saved per story, so the reader returns to the same paragraph on
+  any device. A Diary post (section 14) can share it as a progress bar.
+
+### For writers
+- Publish web serials, novels, novellas and short stories.
+- Two ways in: upload an EPUB, or paste into the editor. Drafts save automatically.
+- Scheduled chapters: pick a date and time; the chapter goes live then. The time is shown
+  in the writer's time zone.
+- Anti-scraping protections (below).
+- No AI training on their work (below).
+- Writers earn money from their work through monetization: paid chapters unlocked with
+  Tagin cash. Other options (a share of ad money, tips) are open questions.
+- The writer keeps the copyright. Tagin gets a licence to show and distribute the work in
+  the app, as with crafts (section 11). The writer can unpublish at any time.
+- On upload the writer confirms they wrote the work or have the right to publish it.
+
+### EPUB upload and editor paste
+- An EPUB packages HTML, CSS, SVG and other files into one file. The server reads it and
+  splits chapters in the book's reading order (the spine).
+- Text keeps only basic formatting: headings, paragraphs, bold, italics, lists, block
+  quotes and scene breaks. Scripts, forms, embedded frames, remote resources and the
+  book's own styles are removed. A study of 97 EPUB reading apps found almost none
+  followed the EPUB spec's security advice, and some let a book read files on the
+  device, so no book code ever runs in Tagin.
+- Images inside the EPUB go to Cloudinary (section 2) under the same limits as photos.
+- Encrypted (DRM) files are refused with a clear message.
+- The writer previews the chapter list and fixes titles before anything is published.
+- Pasted text is cleaned the same way, on the server; the client is never trusted.
+- Every paragraph gets a stable id when saved, so inline comments and reading progress
+  stay attached when the writer edits other paragraphs.
+
+### Public-domain classics
+- Added by the team only, never uploaded by users.
+- Project Gutenberg clears its books for the United States only; its licence tells
+  anyone outside the US to check the laws of their own country first.
+- In Nigeria, literary works are protected for the author's life plus 70 years. A
+  classic is shown in a country only when its term has run out there; when unsure, it
+  is not shown.
+- An old work can be free while a later translation or its notes are still protected:
+  each classic records the edition, translator and source used.
+- Each classic stores the author's year of death, the source and the countries where it
+  is shown.
+
+### Tagin cash and Tagin +
+- In the iPhone and Android apps, Tagin cash and Tagin + are sold only through Apple and
+  Google in-app purchase, like wardrobe items (section 11); prices account for the
+  commission.
+- Tagin cash bought through in-app purchase never expires.
+- Tagin cash can only be spent inside Tagin; readers cannot withdraw it as money.
+- Tagin cash given free (rewards, promotions) is kept apart from bought Tagin cash.
+- A balance changes only after the server confirms the purchase with Apple or Google,
+  never because the app says so.
+- Every change is a row in a ledger; balances are never edited directly. Spending Tagin
+  cash and unlocking the chapter happen in one transaction, and each reader can unlock a
+  chapter only once, so a double tap never charges twice.
+- A chapter stays unlocked for that reader even if the writer later changes its price.
+- Tagin + is restored on a new device from the store purchase.
+
+### Ads
+- Ads appear at the end of chapters and in story lists, never inside the text.
+- No ads for Tagin + subscribers.
+- iPhone: personalised ads need Apple's App Tracking Transparency prompt. If the reader
+  declines, ads still show, without the advertising identifier.
+- Ad consent follows the Nigeria Data Protection Act 2023 and, for UK users, UK GDPR (as
+  in section 15).
+
+### No AI training
+- Writers' text is never sold, licensed or sent to any AI provider for training. This is
+  written into the Terms (lawyer).
+- Chapter text is served only to logged-in users inside the app; the beta has no public
+  web version (section 16), so web crawlers cannot reach it. If a web version is added,
+  its robots.txt asks AI crawlers to stay out. robots.txt is a request, not a lock, so
+  the anti-scraping limits below still apply there.
+
+### Anti-scraping
+- Chapters load one at a time, only for logged-in users. There is no bulk download or
+  export endpoint.
+- Rate limit on chapter loads per user (proposed: 60 chapters per 10 minutes). Accounts
+  that keep hitting it are flagged for review.
+- Copy is turned off in the reader. The text stays real text, so screen readers and text
+  size settings still work.
+- Limits: nothing stops someone retyping or screenshotting a chapter. These rules slow
+  down bulk copying; they cannot make copying impossible.
+
+### Models
+- Story: author, title (1–100), blurb (0–1000), kind ("serial" | "novel" | "novella" |
+  "short"), source ("writer" | "classic"), status ("draft" | "published" |
+  "unpublished" | "removed"), cover, language, chapterCount, timestamps.
+  Classics also: originalAuthor, authorDeathYear, edition, sourceName, shownInCountries
+- Chapter: story, number, title (1–100), paragraphs [{ id, html }], wordCount, status
+  ("draft" | "scheduled" | "published"), publishAt, priceCash (0 = free),
+  commentCounts { paragraphId: count }, timestamps
+- ChapterComment: chapter, author, paragraphId (null = whole chapter), text, replyTo,
+  deletedAt, timestamps
+- ReadingProgress: user, story, chapter, paragraphId, percent, updatedAt
+- CashLedger: user, delta, kind ("bought" | "earned"), reason ("purchase" | "unlock" |
+  "reward" | "refund" | "payout"), ref, createdAt
+- CashBalance: user, bought, earned (kept in step with the ledger in the same transaction)
+- ChapterUnlock: user, chapter, story, cash, createdAt
+- Subscription (Tagin +): user, store ("apple" | "google"), productId, status, expiresAt,
+  originalTransactionId
+
+### Indexes
+| Collection | Index | Purpose |
+|---|---|---|
+| stories | { status, kind, updatedAt } | Browse lists |
+| stories | { author, status } | A writer's stories |
+| chapters | { story, number } unique | Chapter order |
+| chapters | { status, publishAt } | Scheduled-publishing job |
+| chaptercomments | { chapter, paragraphId, _id } | Inline threads, newest first |
+| readingprogress | { user, story } unique | Resume reading |
+| cashledgers | { user, createdAt } | Balance history |
+| chapterunlocks | { user, chapter } unique | One unlock per reader per chapter |
+| subscriptions | { originalTransactionId } unique | Match store notifications |
+
+### API (base /api/v1, logged in)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /stories?kind=&cursor= | Browse, cursor paged |
+| GET | /stories/:id | Story with its chapter list |
+| GET | /chapters/:id | 402 CHAPTER_LOCKED with the price if not unlocked |
+| POST | /chapters/:id/unlock | Spends Tagin cash; repeating it never charges twice |
+| GET, POST | /chapters/:id/comments?paragraph= | Chapter or paragraph thread |
+| PUT | /stories/:id/progress | Save reading position |
+| POST | /stories | Writer creates a story |
+| POST | /stories/:id/import | Starts EPUB processing from a signed upload |
+| POST, PATCH | /stories/:id/chapters, /chapters/:id | Write, schedule, set price |
+| GET | /me/cash | Tagin cash balance and recent ledger rows |
+| POST | /store/apple/notifications, /store/google/notifications | Store webhooks (no login; signature checked) |
+
+### Scaling limits
+| Area | Breaks when | Fix |
+|---|---|---|
+| EPUB import | Big books block the server while they are processed | Process in a background job; the writer sees "Processing" |
+| Scheduled chapters | Many chapters go live in the same minute | Job publishes in batches and is safe to run twice |
+| Inline comment counts | Counting per paragraph on every open | Counts kept on the chapter, updated with each comment |
+| Tagin cash balances | Summing the ledger on every read | CashBalance updated in the same transaction |
+| Long chapters | Very long chapters load slowly on mid-range phones | Cap chapter length; load paragraphs as the reader scrolls |
+| Scrapers | Many accounts each staying under the rate limit | Limits per device and per account age; review flagged accounts |
+
+### Open questions
+- Phase: beta or later?
+- Tagin cash price and pack sizes; the writer's share; how writers are paid (provider,
+  minimum payout, tax)
+- Tagin + price, and whether it includes anything besides removing ads
+- Ad provider
+- Who can publish in the first phase: everyone, or approved writers
+- What happens to chapters readers already unlocked when a writer unpublishes
+- Which classics come first, and the countries each is shown in (lawyer)
+- Whether to keep Project Gutenberg's name and licence header (its trademark terms then
+  apply) or remove all references to it (lawyer)
+- Limits to confirm: EPUB size, chapter length, chapter-load rate limit
