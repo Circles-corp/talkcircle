@@ -60,6 +60,10 @@ export const appRoutes: RouteObject[] = [
                   loadPage(() => import("../pages/CreatePostPage.tsx")),
               },
               {
+                path: ROUTES.live,
+                lazy: () => loadPage(() => import("../pages/LivePage.tsx")),
+              },
+              {
                 path: ROUTES.chats,
                 lazy: () => loadPage(() => import("../pages/ChatsPage.tsx")),
               },

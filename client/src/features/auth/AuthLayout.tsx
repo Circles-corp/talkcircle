@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { RiArrowLeftLine } from "@remixicon/react";
 import type { JSX, ReactNode } from "react";
 import { Link } from "react-router";
 import { APP_NAME } from "../../app/brand.ts";
@@ -26,7 +26,7 @@ export function AuthLayout({
             aria-label={`Back to the ${APP_NAME} home page`}
             className="flex size-11 items-center justify-center rounded-full bg-canvas/60 text-ink"
           >
-            <ArrowLeft aria-hidden="true" size={20} />
+            <RiArrowLeftLine aria-hidden="true" size={20} />
           </Link>
           <span className="font-logo text-2xl font-extrabold tracking-tight">
             {APP_NAME}

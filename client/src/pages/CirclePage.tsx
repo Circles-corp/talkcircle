@@ -1,5 +1,5 @@
 import { skipToken } from "@reduxjs/toolkit/query";
-import { ArrowLeft } from "lucide-react";
+import { RiArrowLeftLine } from "@remixicon/react";
 import type { JSX } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useGetCircleQuery } from "../app/api.ts";
@@ -41,7 +41,7 @@ export default function CirclePage(): JSX.Element {
       aria-label="Back"
       className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink"
     >
-      <ArrowLeft aria-hidden="true" size={20} />
+      <RiArrowLeftLine aria-hidden="true" size={20} />
     </button>
   );
 
@@ -114,7 +114,7 @@ export default function CirclePage(): JSX.Element {
           aria-hidden="true"
           className={`flex size-11 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
         >
-          <Icon size={20} strokeWidth={1.75} />
+          <Icon size={20} />
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-xl font-bold">

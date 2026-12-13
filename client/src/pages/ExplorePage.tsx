@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { RiSearchLine } from "@remixicon/react";
 import { useState, type JSX } from "react";
 import { Link } from "react-router";
 import { useGetCirclesQuery } from "../app/api.ts";
@@ -123,7 +123,7 @@ export default function ExplorePage(): JSX.Element {
           aria-label="Search"
           className="flex size-11 items-center justify-center rounded-full bg-surface text-ink"
         >
-          <Search aria-hidden="true" size={20} />
+          <RiSearchLine aria-hidden="true" size={20} />
         </Link>
       </header>
       <div

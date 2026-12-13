@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { RiErrorWarningLine } from "@remixicon/react";
 import type { JSX } from "react";
 
 interface FormBannerProps {
@@ -14,7 +14,7 @@ export function FormBanner({ message }: FormBannerProps): JSX.Element | null {
       role="alert"
       className="flex gap-2 rounded-tile bg-tint-pink px-3.5 py-3 text-sm"
     >
-      <CircleAlert
+      <RiErrorWarningLine
         aria-hidden="true"
         size={18}
         className="shrink-0 text-danger"
