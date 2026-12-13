@@ -4,6 +4,7 @@ export interface PublicUser {
   email: string;
   displayName: string;
   bio: string;
+  status: string;
   followerCount: number;
   followingCount: number;
   createdAt: string;
