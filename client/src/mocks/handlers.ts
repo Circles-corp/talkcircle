@@ -4,6 +4,7 @@ import type { CircleEvent, HomeEvents } from "../types/event.ts";
 import { createMockCircles } from "./data/circles.ts";
 import { createMockEvents } from "./data/events.ts";
 import { authHandlers } from "./authHandlers.ts";
+import { profileHandlers } from "./profileHandlers.ts";
 
 const API = "/api/v1";
 const DAY_MS = 86_400_000;
@@ -128,6 +129,7 @@ async function setGoing(id: string, going: boolean): Promise<Response> {
 
 export const handlers = [
   ...authHandlers,
+  ...profileHandlers,
   http.get(`${API}/events/home`, async () => {
     await delay(400);
     return HttpResponse.json(groupForHome(events, new Date()));

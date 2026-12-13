@@ -13,7 +13,10 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from "@reduxjs/toolkit/query/react";
-import { isAuthResponse } from "../features/auth/isAuthResponse.ts";
+import {
+  parseAuthUser,
+  parsePublicUser,
+} from "../features/auth/isAuthResponse.ts";
 import type {
   AuthResponse,
   LoginRequest,
@@ -28,6 +31,16 @@ import type {
   setMembershipArgs,
 } from "../types/circle.ts";
 import type { CircleEvent, HomeEvents } from "../types/event.ts";
+import {
+  FOLLOW_PAGE_SIZE,
+  type FollowListArgs,
+  type FollowListPage,
+  type ProfileResponse,
+  type ProfileUpdate,
+  type ProfileView,
+  type SetFollowArgs,
+  type UpdateProfileResponse,
+} from "../types/profile.ts";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "/api/v1";
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -61,7 +74,7 @@ async function rememberSession(
   if (typeof response.token === "string") {
     await saveSessionToken(response.token);
   }
-  return { user: response.user };
+  return { user: parsePublicUser(response.user) };
 }
 
 interface SetGoingArgs {
@@ -71,6 +84,30 @@ interface SetGoingArgs {
 
 interface SetGoingResponse {
   event: CircleEvent;
+}
+
+function userPath(username: string): string {
+  return `/users/${encodeURIComponent(username)}`;
+}
+
+function followListTag(username: string, side: FollowListArgs["side"]) {
+  return { type: "FollowList" as const, id: `${username}:${side}` };
+}
+
+function applyFollow(profile: ProfileView, follow: boolean): boolean {
+  if (profile.isFollowing === follow) {
+    return false;
+  }
+  profile.isFollowing = follow;
+  profile.followerCount = Math.max(
+    0,
+    profile.followerCount + (follow ? 1 : -1),
+  );
+  return true;
+}
+
+function applyFollowingCount(count: number, follow: boolean): number {
+  return Math.max(0, count + (follow ? 1 : -1));
 }
 
 function applyMembership(circle: PublicCircle, join: boolean): void {
@@ -85,7 +122,7 @@ export const api = createApi({
   reducerPath: "api",
   baseQuery,
   refetchOnReconnect: true,
-  tagTypes: ["HomeEvents", "Circles"],
+  tagTypes: ["HomeEvents", "Circles", "Profile", "FollowList"],
   endpoints: (build) => ({
     getSession: build.query<SessionResponse, void>({
       async queryFn(_arg, _queryApi, _extraOptions, fetchWithBase) {
@@ -96,7 +133,8 @@ export const api = createApi({
           }
           return { error: result.error };
         }
-        if (!isAuthResponse(result.data)) {
+        const user = parseAuthUser(result.data);
+        if (user === null) {
           return {
             error: {
               status: "CUSTOM_ERROR",
@@ -104,7 +142,7 @@ export const api = createApi({
             },
           };
         }
-        return { data: { user: result.data.user } };
+        return { data: { user } };
       },
     }),
     getRegistrationInfo: build.query<RegistrationInfo, void>({
@@ -112,7 +150,7 @@ export const api = createApi({
     }),
     register: build.mutation<AuthResponse, RegisterRequest>({
       query: (body) => ({ url: "/auth/register", method: "POST", body }),
-      invalidatesTags: ["Circles", "HomeEvents"],
+      invalidatesTags: ["Circles", "HomeEvents", "Profile", "FollowList"],
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -127,7 +165,7 @@ export const api = createApi({
     }),
     login: build.mutation<AuthResponse, LoginRequest>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
-      invalidatesTags: ["Circles", "HomeEvents"],
+      invalidatesTags: ["Circles", "HomeEvents", "Profile", "FollowList"],
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -240,6 +278,114 @@ export const api = createApi({
         }
       },
     }),
+    getProfile: build.query<ProfileResponse, string>({
+      query: (username) => userPath(username),
+      providesTags: (_result, _error, username) => [
+        { type: "Profile", id: username },
+      ],
+    }),
+    updateMyProfile: build.mutation<UpdateProfileResponse, ProfileUpdate>({
+      query: (body) => ({ url: "/users/me", method: "PATCH", body }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null);
+        if (result === null) {
+          return;
+        }
+        const saved = parsePublicUser(result.data.user);
+        if (saved === null) {
+          return;
+        }
+        dispatch(
+          api.util.updateQueryData("getSession", undefined, (draft) => {
+            draft.user = saved;
+          }),
+        );
+        dispatch(
+          api.util.updateQueryData("getProfile", saved.username, (draft) => {
+            draft.profile.displayName = saved.displayName;
+            draft.profile.bio = saved.bio;
+            draft.profile.status = saved.status;
+          }),
+        );
+      },
+    }),
+    setFollow: build.mutation<ProfileResponse, SetFollowArgs>({
+      query: ({ username, follow }) => ({
+        url: `${userPath(username)}/follow`,
+        method: follow ? "POST" : "DELETE",
+      }),
+      async onQueryStarted({ username, follow }, lifecycle) {
+        const { dispatch, queryFulfilled } = lifecycle;
+        const session = api.endpoints.getSession.select()(lifecycle.getState());
+        const myUsername = session.data?.user?.username ?? null;
+        let flipped = false;
+        const profilePatch = dispatch(
+          api.util.updateQueryData("getProfile", username, (draft) => {
+            flipped = applyFollow(draft.profile, follow);
+          }),
+        );
+        const sessionPatch = dispatch(
+          api.util.updateQueryData("getSession", undefined, (draft) => {
+            if (flipped && draft.user !== null) {
+              draft.user.followingCount = applyFollowingCount(
+                draft.user.followingCount,
+                follow,
+              );
+            }
+          }),
+        );
+        const myProfilePatch =
+          myUsername === null
+            ? null
+            : dispatch(
+                api.util.updateQueryData("getProfile", myUsername, (draft) => {
+                  if (flipped) {
+                    draft.profile.followingCount = applyFollowingCount(
+                      draft.profile.followingCount,
+                      follow,
+                    );
+                  }
+                }),
+              );
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            api.util.updateQueryData("getProfile", username, (draft) => {
+              draft.profile = data.profile;
+            }),
+          );
+          const staleLists = [followListTag(username, "followers")];
+          if (myUsername !== null) {
+            staleLists.push(followListTag(myUsername, "following"));
+          }
+          dispatch(api.util.invalidateTags(staleLists));
+        } catch {
+          profilePatch.undo();
+          sessionPatch.undo();
+          myProfilePatch?.undo();
+        }
+      },
+    }),
+    getFollowList: build.infiniteQuery<
+      FollowListPage,
+      FollowListArgs,
+      string | null
+    >({
+      infiniteQueryOptions: {
+        initialPageParam: null,
+        getNextPageParam: (lastPage) => lastPage.nextCursor,
+      },
+      query: ({ queryArg, pageParam }) => {
+        const params = new URLSearchParams({ limit: String(FOLLOW_PAGE_SIZE) });
+        if (pageParam !== null) {
+          params.set("cursor", pageParam);
+        }
+        return `${userPath(queryArg.username)}/${queryArg.side}?${params.toString()}`;
+      },
+      providesTags: (_result, _error, { username, side }) => [
+        followListTag(username, side),
+      ],
+    }),
   }),
 });
 
@@ -254,4 +400,8 @@ export const {
   useGetCirclesQuery,
   useGetCircleQuery,
   useSetMembershipMutation,
+  useGetProfileQuery,
+  useUpdateMyProfileMutation,
+  useSetFollowMutation,
+  useGetFollowListInfiniteQuery,
 } = api;

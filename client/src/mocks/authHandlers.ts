@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
-import { isPublicUser } from "../features/auth/isAuthResponse.ts";
+import { parsePublicUser } from "../features/auth/isAuthResponse.ts";
 import { isRecord } from "../lib/isRecord.ts";
 import type { PublicUser } from "../types/auth.ts";
 
@@ -24,8 +24,9 @@ const accounts: MockAccount[] = [
       email: "demo@pinned.test",
       displayName: "Demo Fan",
       bio: "",
-      followerCount: 12,
-      followingCount: 30,
+      status: "",
+      followerCount: 1,
+      followingCount: 1,
       createdAt: "2026-11-01T09:00:00.000Z",
     },
     password: "pinnedbeta",
@@ -36,9 +37,10 @@ const accounts: MockAccount[] = [
       username: "johnnymax",
       email: "johnny@pinned.test",
       displayName: "Johnnymax",
-      bio: "",
-      followerCount: 140,
-      followingCount: 52,
+      bio: "Building Tagin. Football, films and books.",
+      status: "Watching the derby tonight",
+      followerCount: 25,
+      followingCount: 10,
       createdAt: "2026-10-01T09:00:00.000Z",
     },
     password: "not-a-real-password",
@@ -68,7 +70,7 @@ function readSessionUser(): PublicUser | null {
       return null;
     }
     const parsed: unknown = JSON.parse(stored);
-    return isPublicUser(parsed) ? parsed : null;
+    return parsePublicUser(parsed);
   } catch {
     return null;
   }
@@ -83,6 +85,26 @@ function writeSessionUser(user: PublicUser | null): void {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
   } catch {
     return;
+  }
+}
+
+export function getMockSessionUser(): PublicUser | null {
+  return readSessionUser();
+}
+
+export function listMockUsers(): PublicUser[] {
+  return accounts.map((account) => account.user);
+}
+
+export function saveMockUser(updated: PublicUser): void {
+  const account = accounts.find((entry) => entry.user.id === updated.id);
+  if (account === undefined) {
+    return;
+  }
+  account.user = updated;
+  const sessionUser = readSessionUser();
+  if (sessionUser !== null && sessionUser.id === updated.id) {
+    writeSessionUser(updated);
   }
 }
 
@@ -178,6 +200,7 @@ async function register(request: Request): Promise<Response> {
     email,
     displayName,
     bio: "",
+    status: "",
     followerCount: 0,
     followingCount: 0,
     createdAt: new Date().toISOString(),
