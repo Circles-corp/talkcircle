@@ -73,6 +73,10 @@ export const appRoutes: RouteObject[] = [
                   loadPage(() => import("../pages/MyProfilePage.tsx")),
               },
               {
+                path: ROUTES.settings,
+                lazy: () => loadPage(() => import("../pages/SettingsPage.tsx")),
+              },
+              {
                 path: ROUTES.userProfile,
                 lazy: () => loadPage(() => import("../pages/ProfilePage.tsx")),
               },
