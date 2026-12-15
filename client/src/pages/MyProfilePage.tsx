@@ -1,23 +1,46 @@
+import { skipToken } from "@reduxjs/toolkit/query";
 import type { JSX } from "react";
-import { LogOutButton } from "../features/auth/LogOutButton.tsx";
+import { useGetProfileQuery } from "../app/api.ts";
 import { useSession } from "../features/auth/useSession.ts";
+import { MyProfileActions } from "../features/profiles/ProfileActions.tsx";
+import { ProfileScreen } from "../features/profiles/ProfileScreen.tsx";
+import {
+  ProfileLoadError,
+  ProfileLoading,
+} from "../features/profiles/ProfileStates.tsx";
 
 export default function MyProfilePage(): JSX.Element | null {
   const session = useSession();
+  const username = session.state === "signedIn" ? session.user.username : null;
+  const { data, isLoading, isFetching, refetch } = useGetProfileQuery(
+    username ?? skipToken,
+  );
 
-  if (session.state !== "signedIn") {
+  if (username === null) {
     return null;
   }
+
+  if (isLoading) {
+    return <ProfileLoading />;
+  }
+
+  if (data === undefined) {
+    return (
+      <ProfileLoadError
+        isRetrying={isFetching}
+        onRetry={() => {
+          void refetch();
+        }}
+      />
+    );
+  }
+
   return (
-    <section className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-bold">
-          {session.user.displayName}
-        </h1>
-        <p className="text-ink-muted">@{session.user.username}</p>
-      </header>
-      <p className="text-ink-muted">Your full profile is coming next.</p>
-      <LogOutButton />
-    </section>
+    <ProfileScreen
+      profile={data.profile}
+      followerCount={data.profile.followerCount}
+      isMine
+      actions={<MyProfileActions />}
+    />
   );
 }

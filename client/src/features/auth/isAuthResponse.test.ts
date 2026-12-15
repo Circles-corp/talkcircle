@@ -31,6 +31,10 @@ describe("parsePublicUser", () => {
     });
   });
 
+  it("refuses a status that is not text", () => {
+    expect(parsePublicUser({ ...USER, status: 5 })).toBeNull();
+  });
+
   it("refuses a user with a missing field", () => {
     expect(parsePublicUser(withoutKey("email"))).toBeNull();
   });
@@ -50,7 +54,7 @@ describe("parseAuthUser", () => {
   });
 
   it("refuses a body without a user", () => {
-    expect(parseAuthUser({ token: "abc" })).toBeNull();
     expect(parseAuthUser(null)).toBeNull();
+    expect(parseAuthUser({ token: "abc" })).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ export const ROUTES = {
   live: "/live",
   chats: "/chats",
   profile: "/profile",
+  settings: "/settings",
   userProfile: "/u/:username",
   search: "/search",
   circle: "/c/:slug",
