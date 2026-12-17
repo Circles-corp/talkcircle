@@ -9,6 +9,7 @@ import { slideClass, useSlideClose } from "../../lib/useSlideClose.ts";
 import type { ProfileView } from "../../types/profile.ts";
 import { EditFieldPage } from "./EditFieldPage.tsx";
 import { FIELD_SPECS, type EditableField } from "./editFields.ts";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 export type EditStart = "list" | "status";
 
@@ -136,7 +137,11 @@ export function EditProfileSheet({
             aria-label="Back"
             className="flex h-9 w-10 items-center px-1.5 text-ink"
           >
-            <RiArrowLeftLine aria-hidden="true" size={18} />
+            <RiArrowLeftLine
+              aria-hidden="true"
+              size={18}
+              className={ICON_EDGE}
+            />
           </button>
           <h2 className="flex-1 text-center text-sm font-medium text-ink">
             Edit profile
@@ -156,7 +161,7 @@ export function EditProfileSheet({
               aria-hidden="true"
               className="absolute -right-0.5 -bottom-0.5 flex size-[26px] items-center justify-center rounded-full bg-canvas text-ink ring-1 ring-line"
             >
-              <RiPencilLine size={13} />
+              <RiPencilLine size={13} className={ICON_EDGE} />
             </span>
           </button>
         </div>
@@ -205,7 +210,11 @@ export function EditProfileSheet({
                 className="size-4 rounded-full bg-[linear-gradient(135deg,#e9dcc6_0%,#c98b5a_100%)] ring-1 ring-line"
               />
               Cork gradient
-              <RiArrowRightSLine aria-hidden="true" size={15} />
+              <RiArrowRightSLine
+                aria-hidden="true"
+                size={15}
+                className={ICON_EDGE}
+              />
             </span>
           </button>
           <button
@@ -216,7 +225,11 @@ export function EditProfileSheet({
             <span className="flex w-[84px] shrink-0 items-center">Links</span>
             <span className={`${ROW_VALUE} justify-end text-icon-muted`}>
               Add links
-              <RiArrowRightSLine aria-hidden="true" size={15} />
+              <RiArrowRightSLine
+                aria-hidden="true"
+                size={15}
+                className={ICON_EDGE}
+              />
             </span>
           </button>
         </div>

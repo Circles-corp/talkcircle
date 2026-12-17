@@ -22,9 +22,6 @@ export interface NavItem {
 
 export const NAV_ICON_SIZE = 20;
 
-export const NAV_ICON_EDGE =
-  "stroke-current stroke-[0.8] [stroke-linejoin:round]";
-
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     to: ROUTES.home,

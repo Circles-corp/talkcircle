@@ -7,6 +7,7 @@ import { ROUTES } from "../app/routes.ts";
 import { memberLabel } from "../features/circles/circleFormat.ts";
 import { MembershipButton } from "../features/circles/MembershipButton.tsx";
 import { CATEGORY_STYLE } from "../features/events/categoryStyle.ts";
+import { ICON_EDGE } from "../components/iconEdge.ts";
 
 function isMissingCircle(error: unknown): boolean {
   if (typeof error !== "object" || error === null) {
@@ -41,7 +42,7 @@ export default function CirclePage(): JSX.Element {
       aria-label="Back"
       className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink"
     >
-      <RiArrowLeftLine aria-hidden="true" size={20} />
+      <RiArrowLeftLine aria-hidden="true" size={20} className={ICON_EDGE} />
     </button>
   );
 
@@ -114,7 +115,7 @@ export default function CirclePage(): JSX.Element {
           aria-hidden="true"
           className={`flex size-11 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
         >
-          <Icon size={20} />
+          <Icon size={20} className={ICON_EDGE} />
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-xl font-bold">
