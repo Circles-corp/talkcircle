@@ -35,7 +35,7 @@ async function bottomNav(): Promise<HTMLElement> {
 }
 
 describe("bottom bar", () => {
-  it("lists the six tabs in order", async () => {
+  it("lists the five tabs in order", async () => {
     server.use(
       http.get(`${API}/auth/me`, () => HttpResponse.json({ user: ME })),
     );
@@ -46,7 +46,6 @@ describe("bottom bar", () => {
     expect(links.map((link) => link.getAttribute("aria-label"))).toEqual([
       "Home",
       "Explore",
-      "Create",
       "Live",
       "Chats",
       "Profile",

@@ -17,17 +17,6 @@ export function BottomNav(): JSX.Element {
               className="flex size-11 items-center justify-center"
             >
               {({ isActive }) => {
-                if (item.isCreate) {
-                  return (
-                    <span className="flex h-8 w-11 items-center justify-center rounded-[10px] bg-ink text-canvas">
-                      <item.icon
-                        aria-hidden="true"
-                        size={NAV_ICON_SIZE}
-                        className={NAV_ICON_EDGE}
-                      />
-                    </span>
-                  );
-                }
                 const Icon = isActive ? item.activeIcon : item.icon;
                 return (
                   <Icon

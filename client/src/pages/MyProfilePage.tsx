@@ -1,7 +1,12 @@
 import { skipToken } from "@reduxjs/toolkit/query";
-import type { JSX } from "react";
+import { useCallback, useState, type JSX } from "react";
 import { useGetProfileQuery } from "../app/api.ts";
+import { Toast } from "../components/Toast.tsx";
 import { useSession } from "../features/auth/useSession.ts";
+import {
+  EditProfileSheet,
+  type EditStart,
+} from "../features/profiles/EditProfileSheet.tsx";
 import { MyProfileActions } from "../features/profiles/ProfileActions.tsx";
 import { ProfileScreen } from "../features/profiles/ProfileScreen.tsx";
 import {
@@ -15,6 +20,17 @@ export default function MyProfilePage(): JSX.Element | null {
   const { data, isLoading, isFetching, refetch } = useGetProfileQuery(
     username ?? skipToken,
   );
+  const [editing, setEditing] = useState<EditStart | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+  }, []);
+  const showSaved = useCallback(() => {
+    setNotice("Saved");
+  }, []);
+  const clearNotice = useCallback(() => {
+    setNotice(null);
+  }, []);
 
   if (username === null) {
     return null;
@@ -36,11 +52,31 @@ export default function MyProfilePage(): JSX.Element | null {
   }
 
   return (
-    <ProfileScreen
-      profile={data.profile}
-      followerCount={data.profile.followerCount}
-      isMine
-      actions={<MyProfileActions />}
-    />
+    <>
+      <ProfileScreen
+        profile={data.profile}
+        followerCount={data.profile.followerCount}
+        isMine
+        actions={
+          <MyProfileActions
+            onEdit={() => {
+              setEditing("list");
+            }}
+          />
+        }
+        onEditStatus={() => {
+          setEditing("status");
+        }}
+      />
+      {editing === null ? null : (
+        <EditProfileSheet
+          profile={data.profile}
+          start={editing}
+          onClose={closeEditor}
+          onSaved={showSaved}
+        />
+      )}
+      {notice === null ? null : <Toast message={notice} onDone={clearNotice} />}
+    </>
   );
 }

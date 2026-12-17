@@ -90,26 +90,51 @@ describe("profile page", () => {
     expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
   });
 
-  it("shows your own buttons and the status prompt, switched off for now", async () => {
+  it("shows your own tabs, with Saved, and Share switched off for now", async () => {
     signedIn();
-    renderRoute("/profile");
+    const { user } = renderRoute("/profile");
 
     await screen.findByRole("heading", { name: "Johnnymax" });
 
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Main",
+      "Posts",
+      "Diary",
+      "Saved",
+    ]);
+    expect(
+      screen.getByRole("button", { name: "Share" }).hasAttribute("disabled"),
+    ).toBe(true);
     for (const name of [
       "Edit profile",
-      "Saved",
-      "Share",
       "What are you watching or reading today?",
     ]) {
       expect(
         screen.getByRole("button", { name }).hasAttribute("disabled"),
-      ).toBe(true);
+      ).toBe(false);
     }
+    expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
     expect(
       screen.getByRole("link", { name: "Settings" }).getAttribute("href"),
     ).toBe("/settings");
+
+    await user.click(screen.getByRole("tab", { name: "Saved" }));
+
+    expect(screen.getByText("Only you can see what you save.")).toBeTruthy();
+  });
+
+  it("hides the Saved tab on someone else's profile", async () => {
+    signedIn();
+    renderRoute("/u/tobi");
+
+    await screen.findByRole("heading", { name: "Tobi Ade" });
+
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Main",
+      "Posts",
+      "Diary",
+    ]);
   });
 
   it("flips Follow at once and keeps the server's count", async () => {
