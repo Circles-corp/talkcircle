@@ -21,6 +21,7 @@ import {
   formatCount,
   formatMemberSince,
 } from "./profileFormat.ts";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 type ProfileTab = "main" | "posts" | "diary" | "saved";
 
@@ -90,7 +91,7 @@ function StatusBubble({
               <RiAddCircleLine
                 aria-hidden="true"
                 size={16}
-                className="shrink-0"
+                className={`shrink-0 ${ICON_EDGE}`}
               />
               What are you watching or reading today?
             </>
@@ -143,7 +144,11 @@ export function ProfileScreen({
             aria-label="Share"
             className={BANNER_BUTTON}
           >
-            <RiShareForwardLine aria-hidden="true" size={18} />
+            <RiShareForwardLine
+              aria-hidden="true"
+              size={18}
+              className={ICON_EDGE}
+            />
           </button>
           {isMine ? (
             <Link
@@ -151,7 +156,11 @@ export function ProfileScreen({
               aria-label="Settings"
               className={BANNER_BUTTON}
             >
-              <RiSettings3Line aria-hidden="true" size={18} />
+              <RiSettings3Line
+                aria-hidden="true"
+                size={18}
+                className={ICON_EDGE}
+              />
             </Link>
           ) : null}
         </div>
@@ -174,7 +183,7 @@ export function ProfileScreen({
               <RiArrowDownSLine
                 aria-hidden="true"
                 size={18}
-                className="text-ink-muted"
+                className={`text-ink-muted ${ICON_EDGE}`}
               />
             ) : null}
           </h1>
@@ -218,7 +227,7 @@ export function ProfileScreen({
               }}
               className={`relative flex flex-1 flex-col items-center gap-[3px] pt-2 pb-2.5 text-[11px] ${isSelected ? "text-ink" : "text-ink-muted"}`}
             >
-              <Icon aria-hidden="true" size={18} />
+              <Icon aria-hidden="true" size={18} className={ICON_EDGE} />
               {item.label}
               {isSelected ? (
                 <span
@@ -251,7 +260,11 @@ export function ProfileScreen({
               <section>
                 <h2 className="mb-1.5 text-[13px] font-medium">Member since</h2>
                 <p className="flex items-center gap-2 text-sm text-ink-muted">
-                  <RiPriceTag3Line aria-hidden="true" size={16} />
+                  <RiPriceTag3Line
+                    aria-hidden="true"
+                    size={16}
+                    className={ICON_EDGE}
+                  />
                   {memberSince}
                 </p>
               </section>
@@ -261,7 +274,11 @@ export function ProfileScreen({
           <>
             {tab === "saved" ? (
               <p className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
-                <RiLockLine aria-hidden="true" size={14} />
+                <RiLockLine
+                  aria-hidden="true"
+                  size={14}
+                  className={ICON_EDGE}
+                />
                 Only you can see what you save.
               </p>
             ) : null}

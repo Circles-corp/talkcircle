@@ -5,6 +5,7 @@ import type { PublicCircle } from "../../types/circle.ts";
 import { CATEGORY_STYLE } from "../events/categoryStyle.ts";
 import { memberLabel } from "./circleFormat.ts";
 import { MembershipButton } from "./MembershipButton.tsx";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 interface CircleRowProps {
   circle: PublicCircle;
@@ -24,7 +25,7 @@ export function CircleRow({ circle }: CircleRowProps): JSX.Element {
           aria-hidden="true"
           className={`flex size-12 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
         >
-          <Icon size={22} />
+          <Icon size={22} className={ICON_EDGE} />
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-display font-semibold">

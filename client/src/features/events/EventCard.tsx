@@ -3,6 +3,7 @@ import type { CircleEvent } from "../../types/event.ts";
 import { CATEGORY_STYLE } from "./categoryStyle.ts";
 import { attendanceLabel, displayTitle, formatWhen } from "./eventFormat.ts";
 import { JoinButton } from "./JoinButton.tsx";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 interface EventCardProps {
   event: CircleEvent;
@@ -18,7 +19,7 @@ export function EventCard({ event, now }: EventCardProps): JSX.Element {
       <div
         className={`flex size-16 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
       >
-        <Icon aria-hidden="true" size={26} />
+        <Icon aria-hidden="true" size={26} className={ICON_EDGE} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">

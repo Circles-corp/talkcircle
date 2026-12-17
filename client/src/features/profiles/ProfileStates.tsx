@@ -2,6 +2,7 @@ import { RiArrowLeftLine, RiArrowLeftSLine } from "@remixicon/react";
 import type { JSX } from "react";
 import { Link } from "react-router";
 import { ROUTES } from "../../app/routes.ts";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 interface BackButtonProps {
   onBack: () => void;
@@ -15,7 +16,7 @@ export function BannerBackButton({ onBack }: BackButtonProps): JSX.Element {
       aria-label="Back"
       className="absolute top-3.5 left-3.5 flex h-[38px] items-center rounded-[12px] bg-black/40 px-2.5 text-white"
     >
-      <RiArrowLeftSLine aria-hidden="true" size={20} />
+      <RiArrowLeftSLine aria-hidden="true" size={20} className={ICON_EDGE} />
     </button>
   );
 }
@@ -41,7 +42,7 @@ export function ProfileNotFound({ onBack }: BackButtonProps): JSX.Element {
         aria-label="Back"
         className="flex size-11 items-center justify-center rounded-full bg-surface text-ink"
       >
-        <RiArrowLeftLine aria-hidden="true" size={20} />
+        <RiArrowLeftLine aria-hidden="true" size={20} className={ICON_EDGE} />
       </button>
       <h1 className="text-2xl font-medium">Profile not found</h1>
       <p className="text-ink-muted">
