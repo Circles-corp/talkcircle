@@ -4,7 +4,8 @@ import {
   RiPencilLine,
   RiUser3Line,
 } from "@remixicon/react";
-import { useEffect, useState, type JSX } from "react";
+import { useCallback, useEffect, useState, type JSX } from "react";
+import { slideClass, useSlideClose } from "../../lib/useSlideClose.ts";
 import type { ProfileView } from "../../types/profile.ts";
 import { EditFieldPage } from "./EditFieldPage.tsx";
 import { FIELD_SPECS, type EditableField } from "./editFields.ts";
@@ -36,6 +37,44 @@ function FieldRow({ label, value, onOpen }: FieldRowProps): JSX.Element {
   );
 }
 
+interface FieldLayerProps {
+  field: EditableField;
+  savedValue: string;
+  slides: boolean;
+  onLeave: () => void;
+  onSaved: () => void;
+}
+
+function FieldLayer({
+  field,
+  savedValue,
+  slides,
+  onLeave,
+  onSaved,
+}: FieldLayerProps): JSX.Element {
+  const layer = useSlideClose(onLeave);
+  const leave = slides ? layer.close : onLeave;
+
+  return (
+    <div
+      onAnimationEnd={layer.onAnimationEnd}
+      className={`absolute inset-0 flex flex-col bg-canvas pt-[env(safe-area-inset-top)] ${slides ? slideClass(layer.isClosing) : ""}`}
+    >
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-y-auto">
+        <EditFieldPage
+          field={field}
+          savedValue={savedValue}
+          onCancel={leave}
+          onSaved={() => {
+            onSaved();
+            leave();
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 interface EditProfileSheetProps {
   profile: ProfileView;
   start: EditStart;
@@ -52,26 +91,23 @@ export function EditProfileSheet({
   const [openField, setOpenField] = useState<EditableField | null>(
     start === "status" ? "status" : null,
   );
-
-  function leaveField(): void {
-    if (start === "status") {
-      onClose();
-      return;
-    }
+  const sheet = useSlideClose(onClose);
+  const closeSheet = sheet.close;
+  const backToList = useCallback(() => {
     setOpenField(null);
-  }
+  }, []);
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent): void {
       if (event.key === "Escape" && openField === null) {
-        onClose();
+        closeSheet();
       }
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [openField, onClose]);
+  }, [openField, closeSheet]);
 
   const values: Record<EditableField, string> = {
     displayName: profile.displayName,
@@ -86,120 +122,115 @@ export function EditProfileSheet({
       aria-label={
         openField === null ? "Edit profile" : FIELD_SPECS[openField].title
       }
-      className="fixed inset-0 z-40 flex flex-col bg-canvas pt-[env(safe-area-inset-top)]"
+      onAnimationEnd={sheet.onAnimationEnd}
+      className={`fixed inset-0 z-40 flex flex-col bg-canvas pt-[env(safe-area-inset-top)] ${slideClass(sheet.isClosing)}`}
     >
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-y-auto">
-        {openField === null ? (
-          <>
-            <div className="flex h-12 items-center px-2.5">
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Back"
-                className="flex h-9 w-10 items-center px-1.5 text-ink"
-              >
-                <RiArrowLeftLine aria-hidden="true" size={18} />
-              </button>
-              <h2 className="flex-1 text-center text-sm font-medium text-ink">
-                Edit profile
-              </h2>
-              <span aria-hidden="true" className="w-10" />
-            </div>
+      <div
+        inert={openField !== null}
+        className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-y-auto"
+      >
+        <div className="flex h-12 items-center px-2.5">
+          <button
+            type="button"
+            onClick={closeSheet}
+            aria-label="Back"
+            className="flex h-9 w-10 items-center px-1.5 text-ink"
+          >
+            <RiArrowLeftLine aria-hidden="true" size={18} />
+          </button>
+          <h2 className="flex-1 text-center text-sm font-medium text-ink">
+            Edit profile
+          </h2>
+          <span aria-hidden="true" className="w-10" />
+        </div>
 
-            <div className="flex justify-center pt-2 pb-4">
-              <button
-                type="button"
-                disabled
-                aria-label="Change your photo"
-                className="relative flex size-20 items-center justify-center rounded-full bg-surface text-icon-muted disabled:cursor-default"
-              >
-                <RiUser3Line aria-hidden="true" size={36} />
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-0.5 -bottom-0.5 flex size-[26px] items-center justify-center rounded-full bg-canvas text-ink ring-1 ring-line"
-                >
-                  <RiPencilLine size={13} />
-                </span>
-              </button>
-            </div>
+        <div className="flex justify-center pt-2 pb-4">
+          <button
+            type="button"
+            disabled
+            aria-label="Change your photo"
+            className="relative flex size-20 items-center justify-center rounded-full bg-surface text-icon-muted disabled:cursor-default"
+          >
+            <RiUser3Line aria-hidden="true" size={36} />
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -bottom-0.5 flex size-[26px] items-center justify-center rounded-full bg-canvas text-ink ring-1 ring-line"
+            >
+              <RiPencilLine size={13} />
+            </span>
+          </button>
+        </div>
 
-            <div className="border-t border-line">
-              <FieldRow
-                label="Name"
-                value={values.displayName}
-                onOpen={() => {
-                  setOpenField("displayName");
-                }}
-              />
-              <div className={ROW}>
-                <span className="flex w-[84px] shrink-0 items-center text-ink">
-                  Username
-                </span>
-                <span className={ROW_VALUE}>
-                  <span className="flex-1 truncate text-icon-muted">
-                    {profile.username}
-                  </span>
-                </span>
-              </div>
-              <FieldRow
-                label="Status"
-                value={values.status}
-                onOpen={() => {
-                  setOpenField("status");
-                }}
-              />
-              <FieldRow
-                label="Bio"
-                value={values.bio}
-                onOpen={() => {
-                  setOpenField("bio");
-                }}
-              />
-              <button
-                type="button"
-                disabled
-                className={`${ROW} text-ink disabled:cursor-default`}
-              >
-                <span className="flex w-[84px] shrink-0 items-center">
-                  Banner
-                </span>
-                <span className={`${ROW_VALUE} justify-end text-icon-muted`}>
-                  <span
-                    aria-hidden="true"
-                    className="size-4 rounded-full bg-[linear-gradient(135deg,#e9dcc6_0%,#c98b5a_100%)] ring-1 ring-line"
-                  />
-                  Cork gradient
-                  <RiArrowRightSLine aria-hidden="true" size={15} />
-                </span>
-              </button>
-              <button
-                type="button"
-                disabled
-                className={`${ROW} text-ink disabled:cursor-default`}
-              >
-                <span className="flex w-[84px] shrink-0 items-center">
-                  Links
-                </span>
-                <span className={`${ROW_VALUE} justify-end text-icon-muted`}>
-                  Add links
-                  <RiArrowRightSLine aria-hidden="true" size={15} />
-                </span>
-              </button>
-            </div>
-          </>
-        ) : (
-          <EditFieldPage
-            key={openField}
-            field={openField}
-            savedValue={values[openField]}
-            onCancel={leaveField}
-            onSaved={() => {
-              leaveField();
-              onSaved();
+        <div className="border-t border-line">
+          <FieldRow
+            label="Name"
+            value={values.displayName}
+            onOpen={() => {
+              setOpenField("displayName");
             }}
           />
-        )}
+          <div className={ROW}>
+            <span className="flex w-[84px] shrink-0 items-center text-ink">
+              Username
+            </span>
+            <span className={ROW_VALUE}>
+              <span className="flex-1 truncate text-icon-muted">
+                {profile.username}
+              </span>
+            </span>
+          </div>
+          <FieldRow
+            label="Status"
+            value={values.status}
+            onOpen={() => {
+              setOpenField("status");
+            }}
+          />
+          <FieldRow
+            label="Bio"
+            value={values.bio}
+            onOpen={() => {
+              setOpenField("bio");
+            }}
+          />
+          <button
+            type="button"
+            disabled
+            className={`${ROW} text-ink disabled:cursor-default`}
+          >
+            <span className="flex w-[84px] shrink-0 items-center">Banner</span>
+            <span className={`${ROW_VALUE} justify-end text-icon-muted`}>
+              <span
+                aria-hidden="true"
+                className="size-4 rounded-full bg-[linear-gradient(135deg,#e9dcc6_0%,#c98b5a_100%)] ring-1 ring-line"
+              />
+              Cork gradient
+              <RiArrowRightSLine aria-hidden="true" size={15} />
+            </span>
+          </button>
+          <button
+            type="button"
+            disabled
+            className={`${ROW} text-ink disabled:cursor-default`}
+          >
+            <span className="flex w-[84px] shrink-0 items-center">Links</span>
+            <span className={`${ROW_VALUE} justify-end text-icon-muted`}>
+              Add links
+              <RiArrowRightSLine aria-hidden="true" size={15} />
+            </span>
+          </button>
+        </div>
       </div>
+      {openField === null ? null : (
+        <FieldLayer
+          key={openField}
+          field={openField}
+          savedValue={values[openField]}
+          slides={start === "list"}
+          onLeave={start === "list" ? backToList : closeSheet}
+          onSaved={onSaved}
+        />
+      )}
     </div>
   );
 }
