@@ -20,6 +20,7 @@
   --color-tint-teal: #e0f4f1;
   --color-tint-amber: #fff1d6;
   --color-cork: #e9dcc6;
+  --color-cork-deep: #c98b5a;
 
   --font-logo: system-ui, sans-serif;
   --font-display: system-ui, sans-serif;
@@ -29,6 +30,42 @@
   --radius-control: 20px;
   --radius-card: 24px;
   --radius-feed: 28px;
+
+  --animate-jelly-turn: jelly-turn 1.8s linear infinite;
+  --animate-jelly-left: jelly-left 0.9s ease infinite;
+  --animate-jelly-right: jelly-right 0.9s ease infinite;
+
+  @keyframes jelly-turn {
+    0%,
+    49.999%,
+    100% {
+      transform: none;
+    }
+    50%,
+    99.999% {
+      transform: rotate(90deg);
+    }
+  }
+
+  @keyframes jelly-left {
+    0%,
+    100% {
+      transform: scale(1) translateX(0);
+    }
+    50% {
+      transform: scale(0.65) translateX(-75%);
+    }
+  }
+
+  @keyframes jelly-right {
+    0%,
+    100% {
+      transform: scale(1) translateX(0);
+    }
+    50% {
+      transform: scale(0.65) translateX(75%);
+    }
+  }
 }
 
 :root {
