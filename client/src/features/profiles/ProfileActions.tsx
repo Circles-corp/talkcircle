@@ -1,34 +1,25 @@
-import {
-  RiBookmarkLine,
-  RiChat3Line,
-  RiMoreLine,
-  RiPencilLine,
-} from "@remixicon/react";
+import { RiChat3Line, RiMoreLine, RiPencilLine } from "@remixicon/react";
 import type { JSX } from "react";
 
 const BUTTON =
   "inline-flex h-[42px] items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium disabled:cursor-default";
 
-export function MyProfileActions(): JSX.Element {
+interface MyProfileActionsProps {
+  onEdit: () => void;
+}
+
+export function MyProfileActions({
+  onEdit,
+}: MyProfileActionsProps): JSX.Element {
   return (
-    <div className="flex gap-2">
-      <button
-        type="button"
-        disabled
-        className={`${BUTTON} flex-1 bg-tagin text-white`}
-      >
-        <RiPencilLine aria-hidden="true" size={18} />
-        Edit profile
-      </button>
-      <button
-        type="button"
-        disabled
-        className={`${BUTTON} bg-surface text-ink`}
-      >
-        <RiBookmarkLine aria-hidden="true" size={18} />
-        Saved
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onEdit}
+      className={`${BUTTON} w-full bg-surface text-ink`}
+    >
+      <RiPencilLine aria-hidden="true" size={18} />
+      Edit profile
+    </button>
   );
 }
 

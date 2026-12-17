@@ -1,5 +1,4 @@
 import {
-  RiAddLine,
   RiBroadcastFill,
   RiBroadcastLine,
   RiChat3Fill,
@@ -19,7 +18,6 @@ export interface NavItem {
   label: string;
   icon: RemixiconComponentType;
   activeIcon: RemixiconComponentType;
-  isCreate: boolean;
 }
 
 export const NAV_ICON_SIZE = 20;
@@ -33,41 +31,29 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Home",
     icon: RiHome5Line,
     activeIcon: RiHome5Fill,
-    isCreate: false,
   },
   {
     to: ROUTES.explore,
     label: "Explore",
     icon: RiTeamLine,
     activeIcon: RiTeamFill,
-    isCreate: false,
-  },
-  {
-    to: ROUTES.create,
-    label: "Create",
-    icon: RiAddLine,
-    activeIcon: RiAddLine,
-    isCreate: true,
   },
   {
     to: ROUTES.live,
     label: "Live",
     icon: RiBroadcastLine,
     activeIcon: RiBroadcastFill,
-    isCreate: false,
   },
   {
     to: ROUTES.chats,
     label: "Chats",
     icon: RiChat3Line,
     activeIcon: RiChat3Fill,
-    isCreate: false,
   },
   {
     to: ROUTES.profile,
     label: "Profile",
     icon: RiUserLine,
     activeIcon: RiUserFill,
-    isCreate: false,
   },
 ];
