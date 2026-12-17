@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { endAnimation, setReducedMotion } from "../test/motion.ts";
 import { currentPath, renderRoute } from "../test/renderRoute.tsx";
 import { API, server } from "../test/server.ts";
 import type { PublicUser } from "../types/auth.ts";
@@ -19,6 +20,15 @@ const ME: PublicUser = {
 
 function signedIn(): void {
   server.use(http.get(`${API}/auth/me`, () => HttpResponse.json({ user: ME })));
+}
+
+async function settingsPage(): Promise<HTMLElement> {
+  const heading = await screen.findByRole("heading", { name: "Settings" });
+  const page = heading.closest("header")?.parentElement;
+  if (!(page instanceof HTMLElement)) {
+    throw new Error("No settings page found");
+  }
+  return page;
 }
 
 describe("settings page", () => {
@@ -78,6 +88,38 @@ describe("settings page", () => {
 
     await user.click(await screen.findByRole("button", { name: "Back" }));
 
+    expect(
+      await screen.findByRole("heading", { name: "Johnnymax" }),
+    ).toBeTruthy();
+    expect(currentPath(router)).toBe("/profile");
+  });
+
+  it("slides up when it opens", async () => {
+    setReducedMotion(false);
+    signedIn();
+    renderRoute("/settings");
+
+    expect((await settingsPage()).className).toContain(
+      "motion-safe:animate-page-up",
+    );
+  });
+
+  it("slides down on Back and only then goes back", async () => {
+    setReducedMotion(false);
+    signedIn();
+    server.use(
+      http.get(`${API}/users/johnnymax`, () =>
+        HttpResponse.json({ profile: { ...ME, isFollowing: false } }),
+      ),
+    );
+    const { router, user } = renderRoute("/settings");
+    const page = await settingsPage();
+
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(page.className).toContain("motion-safe:animate-page-down");
+    expect(currentPath(router)).toBe("/settings");
+
+    endAnimation(page);
     expect(
       await screen.findByRole("heading", { name: "Johnnymax" }),
     ).toBeTruthy();
