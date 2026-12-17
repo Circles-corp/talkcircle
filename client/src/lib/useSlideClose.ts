@@ -10,7 +10,7 @@ const SLIDE_MS = 360;
 const FALLBACK_MS = SLIDE_MS + 150;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-function prefersReduceMotion(): boolean {
+function prefersReducedMotion(): boolean {
   if (typeof window.matchMedia !== "function") {
     return false;
   }
@@ -21,6 +21,12 @@ export function slideClass(isClosing: boolean): string {
   return isClosing
     ? "motion-safe:animate-slide-down"
     : "motion-safe:animate-slide-up";
+}
+
+export function pageSlideClass(isClosing: boolean): string {
+  return isClosing
+    ? "motion-safe:animate-page-down"
+    : "motion-safe:animate-page-up";
 }
 
 interface SlideClose {
@@ -63,7 +69,7 @@ export function useSlideClose(onClosed: () => void): SlideClose {
     if (finishedRef.current || timerRef.current !== null) {
       return;
     }
-    if (prefersReduceMotion()) {
+    if (prefersReducedMotion()) {
       finish();
       return;
     }
