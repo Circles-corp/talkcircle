@@ -1,7 +1,8 @@
 import type { JSX } from "react";
 import { NavLink } from "react-router";
 import { APP_NAME } from "../../app/brand.ts";
-import { NAV_ICON_EDGE, NAV_ICON_SIZE, NAV_ITEMS } from "./navItems.ts";
+import { NAV_ICON_SIZE, NAV_ITEMS } from "./navItems.ts";
+import { ICON_EDGE } from "../iconEdge.ts";
 
 export function SideNav(): JSX.Element {
   return (
@@ -37,7 +38,7 @@ export function SideNav(): JSX.Element {
                     <Icon
                       aria-hidden="true"
                       size={NAV_ICON_SIZE}
-                      className={NAV_ICON_EDGE}
+                      className={ICON_EDGE}
                     />
                     <span className="hidden xl:inline">{item.label}</span>
                   </>

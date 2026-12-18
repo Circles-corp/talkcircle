@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from "react";
 import { Link } from "react-router";
 import { APP_NAME } from "../../app/brand.ts";
 import { ROUTES } from "../../app/routes.ts";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 interface AuthLayoutProps {
   sticker: string;
@@ -26,7 +27,11 @@ export function AuthLayout({
             aria-label={`Back to the ${APP_NAME} home page`}
             className="flex size-11 items-center justify-center rounded-full bg-canvas/60 text-ink"
           >
-            <RiArrowLeftLine aria-hidden="true" size={20} />
+            <RiArrowLeftLine
+              aria-hidden="true"
+              size={20}
+              className={ICON_EDGE}
+            />
           </Link>
           <span className="font-logo text-2xl font-extrabold tracking-tight">
             {APP_NAME}

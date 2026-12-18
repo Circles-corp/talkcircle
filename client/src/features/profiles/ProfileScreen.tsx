@@ -15,12 +15,16 @@ import {
 import { useState, type JSX, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ROUTES } from "../../app/routes.ts";
+import type { PublicCircle } from "../../types/circle.ts";
 import type { ProfileView } from "../../types/profile.ts";
+import { PostToCard } from "./PostToCard.tsx";
+import { CirclesCard, FriendsCard } from "./ProfileCards.tsx";
 import {
   followerLabel,
   formatCount,
   formatMemberSince,
 } from "./profileFormat.ts";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 type ProfileTab = "main" | "posts" | "diary" | "saved";
 
@@ -90,7 +94,7 @@ function StatusBubble({
               <RiAddCircleLine
                 aria-hidden="true"
                 size={16}
-                className="shrink-0"
+                className={`shrink-0 ${ICON_EDGE}`}
               />
               What are you watching or reading today?
             </>
@@ -115,6 +119,7 @@ interface ProfileScreenProps {
   isMine: boolean;
   actions: ReactNode;
   topLeft?: ReactNode;
+  joinedCircles?: readonly PublicCircle[];
   onEditStatus?: () => void;
 }
 
@@ -124,6 +129,7 @@ export function ProfileScreen({
   isMine,
   actions,
   topLeft,
+  joinedCircles,
   onEditStatus,
 }: ProfileScreenProps): JSX.Element {
   const [tab, setTab] = useState<ProfileTab>("main");
@@ -131,6 +137,7 @@ export function ProfileScreen({
   const bio = profile.bio.trim();
   const memberSince = formatMemberSince(profile.createdAt);
   const tabs = TABS.filter((item) => isMine || !item.ownerOnly);
+  const firstCircle = joinedCircles?.[0];
 
   return (
     <article className="flex flex-col">
@@ -143,7 +150,11 @@ export function ProfileScreen({
             aria-label="Share"
             className={BANNER_BUTTON}
           >
-            <RiShareForwardLine aria-hidden="true" size={18} />
+            <RiShareForwardLine
+              aria-hidden="true"
+              size={18}
+              className={ICON_EDGE}
+            />
           </button>
           {isMine ? (
             <Link
@@ -151,7 +162,11 @@ export function ProfileScreen({
               aria-label="Settings"
               className={BANNER_BUTTON}
             >
-              <RiSettings3Line aria-hidden="true" size={18} />
+              <RiSettings3Line
+                aria-hidden="true"
+                size={18}
+                className={ICON_EDGE}
+              />
             </Link>
           ) : null}
         </div>
@@ -174,11 +189,18 @@ export function ProfileScreen({
               <RiArrowDownSLine
                 aria-hidden="true"
                 size={18}
-                className="text-ink-muted"
+                className={`text-ink-muted ${ICON_EDGE}`}
               />
             ) : null}
           </h1>
-          <p className="text-sm text-ink">@{profile.username}</p>
+          <div className="flex flex-wrap items-center gap-1.5 text-sm text-ink">
+            <span>@{profile.username}</span>
+            {firstCircle === undefined ? null : (
+              <span className="max-w-full truncate rounded-lg bg-surface px-2 py-[3px] text-xs">
+                {firstCircle.name}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex gap-[18px] text-[13px] text-ink-muted">
           <p>
@@ -196,6 +218,8 @@ export function ProfileScreen({
         </div>
         {actions}
       </div>
+
+      {isMine ? <PostToCard /> : null}
 
       <div
         role="tablist"
@@ -218,7 +242,7 @@ export function ProfileScreen({
               }}
               className={`relative flex flex-1 flex-col items-center gap-[3px] pt-2 pb-2.5 text-[11px] ${isSelected ? "text-ink" : "text-ink-muted"}`}
             >
-              <Icon aria-hidden="true" size={18} />
+              <Icon aria-hidden="true" size={18} className={ICON_EDGE} />
               {item.label}
               {isSelected ? (
                 <span
@@ -239,6 +263,10 @@ export function ProfileScreen({
       >
         {tab === "main" ? (
           <>
+            {joinedCircles === undefined ? null : (
+              <CirclesCard circles={joinedCircles} />
+            )}
+            <FriendsCard isMine={isMine} />
             {bio === "" ? null : (
               <section>
                 <h2 className="mb-1.5 text-[13px] font-medium">Bio</h2>
@@ -251,7 +279,11 @@ export function ProfileScreen({
               <section>
                 <h2 className="mb-1.5 text-[13px] font-medium">Member since</h2>
                 <p className="flex items-center gap-2 text-sm text-ink-muted">
-                  <RiPriceTag3Line aria-hidden="true" size={16} />
+                  <RiPriceTag3Line
+                    aria-hidden="true"
+                    size={16}
+                    className={ICON_EDGE}
+                  />
                   {memberSince}
                 </p>
               </section>
@@ -261,7 +293,11 @@ export function ProfileScreen({
           <>
             {tab === "saved" ? (
               <p className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
-                <RiLockLine aria-hidden="true" size={14} />
+                <RiLockLine
+                  aria-hidden="true"
+                  size={14}
+                  className={ICON_EDGE}
+                />
                 Only you can see what you save.
               </p>
             ) : null}

@@ -1,5 +1,6 @@
 import { RiChat3Line, RiMoreLine, RiPencilLine } from "@remixicon/react";
 import type { JSX } from "react";
+import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 const BUTTON =
   "inline-flex h-[42px] items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium disabled:cursor-default";
@@ -17,7 +18,7 @@ export function MyProfileActions({
       onClick={onEdit}
       className={`${BUTTON} w-full bg-surface text-ink`}
     >
-      <RiPencilLine aria-hidden="true" size={18} />
+      <RiPencilLine aria-hidden="true" size={18} className={ICON_EDGE} />
       Edit profile
     </button>
   );
