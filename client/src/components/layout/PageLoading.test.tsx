@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PageLoading } from "./layout/PageLoading";
+import { PageLoading } from "./PageLoading";
 
 describe("page loading", () => {
   it("shows the jelly loader and tells screen readers it is loading", () => {
