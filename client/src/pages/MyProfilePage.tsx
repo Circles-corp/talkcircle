@@ -1,6 +1,6 @@
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useCallback, useState, type JSX } from "react";
-import { useGetProfileQuery } from "../app/api.ts";
+import { useGetCirclesQuery, useGetProfileQuery } from "../app/api.ts";
 import { Toast } from "../components/Toast.tsx";
 import { useSession } from "../features/auth/useSession.ts";
 import {
@@ -20,6 +20,11 @@ export default function MyProfilePage(): JSX.Element | null {
   const { data, isLoading, isFetching, refetch } = useGetProfileQuery(
     username ?? skipToken,
   );
+  const circles = useGetCirclesQuery(username === null ? skipToken : undefined);
+  const joinedCircles =
+    circles.data === undefined
+      ? undefined
+      : circles.data.items.filter((circle) => circle.isMember);
   const [editing, setEditing] = useState<EditStart | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const closeEditor = useCallback(() => {
@@ -57,6 +62,7 @@ export default function MyProfilePage(): JSX.Element | null {
         profile={data.profile}
         followerCount={data.profile.followerCount}
         isMine
+        joinedCircles={joinedCircles}
         actions={
           <MyProfileActions
             onEdit={() => {
