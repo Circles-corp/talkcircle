@@ -15,7 +15,10 @@ import {
 import { useState, type JSX, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ROUTES } from "../../app/routes.ts";
+import type { PublicCircle } from "../../types/circle.ts";
 import type { ProfileView } from "../../types/profile.ts";
+import { PostToCard } from "./PostToCard.tsx";
+import { CirclesCard, FriendsCard } from "./ProfileCards.tsx";
 import {
   followerLabel,
   formatCount,
@@ -116,6 +119,7 @@ interface ProfileScreenProps {
   isMine: boolean;
   actions: ReactNode;
   topLeft?: ReactNode;
+  joinedCircles?: readonly PublicCircle[];
   onEditStatus?: () => void;
 }
 
@@ -125,6 +129,7 @@ export function ProfileScreen({
   isMine,
   actions,
   topLeft,
+  joinedCircles,
   onEditStatus,
 }: ProfileScreenProps): JSX.Element {
   const [tab, setTab] = useState<ProfileTab>("main");
@@ -132,6 +137,7 @@ export function ProfileScreen({
   const bio = profile.bio.trim();
   const memberSince = formatMemberSince(profile.createdAt);
   const tabs = TABS.filter((item) => isMine || !item.ownerOnly);
+  const firstCircle = joinedCircles?.[0];
 
   return (
     <article className="flex flex-col">
@@ -187,7 +193,14 @@ export function ProfileScreen({
               />
             ) : null}
           </h1>
-          <p className="text-sm text-ink">@{profile.username}</p>
+          <div className="flex flex-wrap items-center gap-1.5 text-sm text-ink">
+            <span>@{profile.username}</span>
+            {firstCircle === undefined ? null : (
+              <span className="max-w-full truncate rounded-lg bg-surface px-2 py-[3px] text-xs">
+                {firstCircle.name}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex gap-[18px] text-[13px] text-ink-muted">
           <p>
@@ -205,6 +218,8 @@ export function ProfileScreen({
         </div>
         {actions}
       </div>
+
+      {isMine ? <PostToCard /> : null}
 
       <div
         role="tablist"
@@ -248,6 +263,10 @@ export function ProfileScreen({
       >
         {tab === "main" ? (
           <>
+            {joinedCircles === undefined ? null : (
+              <CirclesCard circles={joinedCircles} />
+            )}
+            <FriendsCard isMine={isMine} />
             {bio === "" ? null : (
               <section>
                 <h2 className="mb-1.5 text-[13px] font-medium">Bio</h2>
