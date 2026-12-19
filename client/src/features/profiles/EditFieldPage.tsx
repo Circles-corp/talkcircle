@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 import { useUpdateMyProfileMutation } from "../../app/api.ts";
+import { ActionSpinner } from "../../components/ActionSpinner.tsx";
 import { toApiProblem } from "../../lib/apiError.ts";
 import { FIELD_SPECS, fieldError, type EditableField } from "./editFields.ts";
 
@@ -20,7 +21,7 @@ export function EditFieldPage({
   onSaved,
 }: EditFieldPageProps): JSX.Element {
   const spec = FIELD_SPECS[field];
-  const [UpdateMyProfile, { isLoading }] = useUpdateMyProfileMutation();
+  const [updateMyProfile, { isLoading }] = useUpdateMyProfileMutation();
   const [value, setValue] = useState(savedValue);
   const [saveError, setSaveError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,7 +61,7 @@ export function EditFieldPage({
     }
     setSaveError(null);
     try {
-      await UpdateMyProfile({ [field]: next }).unwrap();
+      await updateMyProfile({ [field]: next }).unwrap();
       onSaved();
     } catch (caught: unknown) {
       setSaveError(toApiProblem(caught).message);
@@ -92,11 +93,13 @@ export function EditFieldPage({
           }}
           disabled={!canFinish}
           aria-busy={isLoading}
-          className="flex h-9 min-w-14 items-center justify-end px-1.5 text-[13px] font-medium text-tagin disabled: text-ink-muted"
+          className="flex h-9 min-w-14 items-center justify-end gap-1.5 px-1.5 text-[13px] font-medium text-tagin disabled:text-ink-muted"
         >
+          {isLoading ? <ActionSpinner /> : null}
           {isLoading ? "Saving" : "Done"}
         </button>
       </div>
+
       <div className="px-4 py-3.5">
         <div className="flex justify-between text-[11px] text-icon-muted">
           <label htmlFor={inputId}>{spec.title}</label>
@@ -117,7 +120,7 @@ export function EditFieldPage({
             onChange={(event) => {
               setValue(event.target.value);
             }}
-            className="{INPUT}"
+            className={INPUT}
           />
         ) : (
           <input
