@@ -3,6 +3,7 @@ import { useState, type JSX } from "react";
 import { Link } from "react-router";
 import { useGetCirclesQuery } from "../app/api.ts";
 import { ROUTES } from "../app/routes.ts";
+import { ConnectionError } from "../components/ConnectionError.tsx";
 import {
   CATEGORY_LABEL,
   CATEGORY_ORDER,
@@ -37,8 +38,7 @@ function ExploreSkeleton(): JSX.Element {
 }
 
 export default function ExplorePage(): JSX.Element {
-  const { data, isLoading, isError, isFetching, refetch } =
-    useGetCirclesQuery();
+  const { data, isLoading, isFetching, refetch } = useGetCirclesQuery();
   const [filter, setFilter] = useState<CategoryFilter>("all");
 
   function renderContent(): JSX.Element {
@@ -48,26 +48,13 @@ export default function ExplorePage(): JSX.Element {
 
     if (data === undefined) {
       return (
-        <div className="flex flex-col items-start gap-3 rounded-card bg-surface p-5">
-          <h2 className="font-display text-lg font-bold">
-            Couldn't load circles
-          </h2>
-          <p className="text-sm text-ink-muted">
-            {isError
-              ? "Check your connection and try again."
-              : "Something went wrong."}
-          </p>
-          <button
-            type="button"
-            disabled={isFetching}
-            onClick={() => {
-              void refetch();
-            }}
-            className="min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent disabled:opacity-60"
-          >
-            {isFetching ? "Retrying..." : "Try again"}
-          </button>
-        </div>
+        <ConnectionError
+          title="Couldn't load circles"
+          isRetrying={isFetching}
+          onRetry={() => {
+            void refetch();
+          }}
+        />
       );
     }
 

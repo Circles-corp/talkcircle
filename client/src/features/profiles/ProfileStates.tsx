@@ -2,6 +2,7 @@ import { RiArrowLeftLine, RiArrowLeftSLine } from "@remixicon/react";
 import type { JSX } from "react";
 import { Link } from "react-router";
 import { ROUTES } from "../../app/routes.ts";
+import { ConnectionError } from "../../components/ConnectionError.tsx";
 import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 interface BackButtonProps {
@@ -68,19 +69,11 @@ export function ProfileLoadError({
   onRetry,
 }: ProfileLoadErrorProps): JSX.Element {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-card bg-surface p-5">
-      <h1 className="text-lg font-medium">Couldn't load this profile</h1>
-      <p className="text-sm text-ink-muted">
-        Check your connection and try again.
-      </p>
-      <button
-        type="button"
-        disabled={isRetrying}
-        onClick={onRetry}
-        className="min-h-11 rounded-full bg-accent px-5 font-medium text-on-accent disabled:opacity-60"
-      >
-        {isRetrying ? "Retrying..." : "Try again"}
-      </button>
-    </div>
+    <ConnectionError
+      title="Couldn't load this profile"
+      level={1}
+      isRetrying={isRetrying}
+      onRetry={onRetry}
+    />
   );
 }

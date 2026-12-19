@@ -302,7 +302,7 @@ describe("profile page", () => {
     );
     const { user } = renderRoute("/u/tobi");
 
-    await user.click(await screen.findByRole("button", { name: "Try again" }));
+    await user.click(await screen.findByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("heading", { name: "Tobi Ade" }),
