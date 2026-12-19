@@ -25,3 +25,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Space Boy Developer (offline screen illustration)
+
+The astronaut in `src/assets/offline-astronaut.svg` is adapted from "Space Boy Developer" by yogesh nandal on LottieFiles: https://app.lottiefiles.com/animation/1ed43904-5f30-4b13-b6e1-ff48da32b651
+
+Used under the Lottie Simple License. Recoloured to Tagin's colours and used as a still image.

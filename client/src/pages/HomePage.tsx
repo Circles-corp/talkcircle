@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useGetHomeEventsQuery } from "../app/api.ts";
 import { APP_NAME } from "../app/brand.ts";
 import { ROUTES } from "../app/routes.ts";
+import { ConnectionError } from "../components/ConnectionError.tsx";
 import { EventSection } from "../features/events/EventCard.tsx";
 import {
   LiveEventCard,
@@ -24,8 +25,7 @@ function HomeSkeleton(): JSX.Element {
 }
 
 export default function HomePage(): JSX.Element {
-  const { data, isLoading, isError, isFetching, refetch } =
-    useGetHomeEventsQuery();
+  const { data, isLoading, isFetching, refetch } = useGetHomeEventsQuery();
   const now = new Date();
 
   function renderContent(): JSX.Element {
@@ -35,26 +35,13 @@ export default function HomePage(): JSX.Element {
 
     if (data === undefined) {
       return (
-        <div className="flex flex-col items-start gap-3 rounded-card bg-surface p-5">
-          <h2 className="font-display text-lg font-bold">
-            Couldn't load event
-          </h2>
-          <p className="text-sm text-ink-muted">
-            {isError
-              ? "Check your connection and try again."
-              : "Something went wrong."}
-          </p>
-          <button
-            type="button"
-            disabled={isFetching}
-            onClick={() => {
-              void refetch();
-            }}
-            className="min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent disabled:opacity-60"
-          >
-            {isFetching ? "retrying..." : "Try again"}
-          </button>
-        </div>
+        <ConnectionError
+          title="Couldn't load events"
+          isRetrying={isFetching}
+          onRetry={() => {
+            void refetch();
+          }}
+        />
       );
     }
 

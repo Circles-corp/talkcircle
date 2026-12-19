@@ -7,6 +7,7 @@ import { ROUTES } from "../app/routes.ts";
 import { memberLabel } from "../features/circles/circleFormat.ts";
 import { MembershipButton } from "../features/circles/MembershipButton.tsx";
 import { CATEGORY_STYLE } from "../features/events/categoryStyle.ts";
+import { ConnectionError } from "../components/ConnectionError.tsx";
 import { ICON_EDGE } from "../components/iconEdge.ts";
 
 function isMissingCircle(error: unknown): boolean {
@@ -79,25 +80,17 @@ export default function CirclePage(): JSX.Element {
 
   if (data === undefined) {
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-col items-start">
         {backButton}
-        <div className="flex w-full flex-col items-start gap-3 rounded-card bg-surface p-5">
-          <h1 className="font-display text-lg font-bold">
-            Couldn't load this circle
-          </h1>
-          <p className="text-sm text-ink-muted">
-            Check your connection and try again.
-          </p>
-          <button
-            type="button"
-            disabled={isFetching}
-            onClick={() => {
+        <div className="w-full">
+          <ConnectionError
+            title="Couldn't load this circle"
+            level={1}
+            isRetrying={isFetching}
+            onRetry={() => {
               void refetch();
             }}
-            className="min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent disabled:opacity-60"
-          >
-            {isFetching ? "Retrying..." : "Try again"}
-          </button>
+          />
         </div>
       </div>
     );
