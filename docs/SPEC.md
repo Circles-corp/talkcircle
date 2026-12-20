@@ -45,7 +45,10 @@ moderation tools beyond the beta (review queue with roles, automatic content che
 notifications, stories, reposts, voice notes, live rooms,
 GIFs, more niches (e.g. fragrance), refresh tokens, appearance saved to the account,
 external movie/book/football data, circle ranks (weekly job), activity ranks weighted
-by likes received, a setting to hide your own badges, a consistent cross-device emoji set.
+by likes received, a setting to hide your own badges, a consistent cross-device emoji set,
+app voting (Take sides and polls), reposts,
+account deactivation (hide your profile and posts until you log back in), an archive
+for your own photos, videos and posts (hidden from everyone else, restorable at any time).
 See section 10 for the retention roadmap and section 11 for avatars, the wardrobe
 shop, crafts and friendships, section 12 for direct messages, section 13 for video posts and section 14 for post types.
 
@@ -106,18 +109,21 @@ Boundary rules, enforced by ESLint `no-restricted-imports`:
 ## 4. Data models
 User: username (unique, lowercase, 3–20, a-z 0-9 _), email (unique, lowercase),
 passwordHash (never returned), displayName (1–50), bio (0–160),
-avatar {url, publicId} | null, followerCount, followingCount, timestamps
+avatar {url, publicId} | null, status (0–60), isOfficial (default false; only the
+Tagin account), followerCount, followingCount, timestamps
 
 Follow: follower, following, timestamps. Owned by follows. A user cannot follow
 themselves.
 
 Circle: name, slug (unique), category ("movies" | "books" | "football"),
-description (0–300), memberCount, timestamps. Created only by the seed script.
+description (0–300), image {url, publicId} | null, memberCount, pinnedPost (Post id) |
+null, timestamps. Created only by the seed script; its picture must be ours or freely
+licensed.
 
 Membership: user, circle, timestamps. Owned by circles.
 
 Post: author, circle, type ("take" | "match" | "diary" | "moment" | "live" | "event"),
-text (0–2000), details (per type, section 14), image {url, publicId} | null, video
+text (0–2000), details (per type, section 14), image {url, publicId, width, height} | null, video
 (Video id) | null (never both image and video; which types allow media: section 14),
 credit (0–100) | null, isSpoiler (default false), likeCount, commentCount, hotScore,
 timestamps
@@ -135,7 +141,8 @@ on the same post.
 Save: user, targetType ("post" | "comment"), target, timestamps. Unique on
 { user, targetType, target }. Private to the user.
 
-TakeVote: user, post, side ("a" | "b"), timestamps. Unique on { user, post }.
+TakeVote (later, with app voting): user, post, side ("a" | "b"), timestamps. Unique on
+{ user, post }.
 
 PostRsvp: user, post, status ("going" | "maybe" | "no"), timestamps. Unique on
 { user, post }. For Event posts (separate from EventAttendance).
@@ -256,7 +263,7 @@ Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _i
 | GET | /circles/:slug | yes | One circle with isMember |
 | POST | /circles/:slug/join | yes | Idempotent join |
 | DELETE | /circles/:slug/join | yes | Idempotent leave |
-| GET | /circles/:slug/posts?sort=hot\|new | yes | Circle posts; sort defaults to hot |
+| GET | /circles/:slug/posts?limit&cursor | yes | Circle posts, newest first → { items, nextCursor } (Hot sort later) |
 | GET | /circles/:slug/messages | yes | Members only; chat history, newest first |
 | POST | /media/signature | yes | Signed Cloudinary upload params for the user's folder |
 | POST | /media/video-upload | yes | Creates a Mux direct upload → { videoId, uploadUrl }; 20 per day |
@@ -271,7 +278,6 @@ Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _i
 | GET | /posts/:id/comments | yes | Top-level comments, oldest first, paginated, each with replyCount |
 | GET | /comments/:id/replies | yes | Replies to one comment, oldest first, paginated |
 | POST | /posts/:id/comments | yes | { text, parentId? }; parentId may be a reply, then the reply goes under its top-level comment with replyTo set |
-| POST | /posts/:id/vote | yes | Take only: { side: "a" \| "b" }; one vote, can be changed |
 | PUT | /posts/:id/rsvp | yes | Event only: { status: "going" \| "maybe" \| "no" } |
 | POST | /posts/:id/updates | yes | Live only, author only: { minute, text } |
 | POST | /posts/:id/save | yes | Idempotent save |
@@ -356,45 +362,96 @@ Navigation
   comments, a create screen). The radial menu is replaced.
 - 768px and wider: a side bar with the same four items and a Pin button at the top
   (desktop is not mocked yet).
-- Pin is the only way to post. It floats on Home and circle pages and opens "What are
-  you pinning?" with the six post types. From Home it then asks which joined circle;
-  from a circle page it posts in that circle (non-members are asked to join first).
+- Posting: the floating Pin button on Home and circle pages, and the + on Explore. Pin
+  opens "What are you pinning?" with the six post types; from Home it then asks which
+  joined circle; from a circle page it posts in that circle (non-members are asked to
+  join first). Explore's + offers "From your gallery" (pick a photo or video, then a
+  circle) or "In a circle" (the Pin flow).
 
-The board
-- Home and every circle page are corkboards of pinned notes in two columns. Notes
-  alternate left and right so the newest stay at the top.
-- Each post type has its own note style (section 14). Filter chips (All and the six
-  types) narrow the board by type.
-- Notes on Home show their circle name (tap opens the circle); circle pages leave it out.
-- Each note has a bookmark to save it. Tapping a note opens the post in its own layout;
-  the header always shows the circle name and the post type.
+The feed (Home and circle pages; YouTube-style, replaces the corkboard)
+- Newest first. No type chips and no type labels on posts.
+- Tall photos and videos (portrait or square) gather in a "Moments" shelf: 4 tiles in a
+  2 x 2 grid, or one row of 2 when only 2 or 3 are waiting; a single tall post waits for
+  a partner. The shelf sits where its first post would be, so the order is near
+  newest-first, not exact.
+- Wide photos and videos (landscape), and every Event with a picture, are one
+  full-width tile: the picture edge to edge, then under it the poster's photo, the
+  caption (2 lines at most), the circle (Home only), @username and time, and a ⋮ menu.
+  Events add time, place and going count.
+- Text posts (Take, Match, Diary, and Event or Moment without a picture) look like a
+  YouTube community post: poster's photo and name, circle and time, ⋮; then the text;
+  then any photo or video full width.
+- Live posts are not in the feeds. A small box at the top ("● 2 live now ›") with a
+  blinking red dot opens the Live tab, which lists live posts from your circles. On a
+  circle page the box reads "1 live now in this circle". Reduced motion: no blinking.
+- Tiles and posts have no buttons in the feed: tap to open. Tapping the circle name
+  opens the circle; tapping the poster's photo or name opens their profile.
+
+Opened posts
+- A tile opens full screen (Shorts style); a text post opens as a page. No bottom bar on
+  either.
+- Top left: back, the poster's round photo with a small + to follow them (a ✓ once
+  followed; tap again to unfollow; hidden on your own posts), and their @username as
+  plain text. Under it: "in <circle> · <type> · <time>". Top right: Search (and More on
+  the page).
+- Actions: like (heart and count), comments, repost (shown but switched off until
+  reposts arrive), share, save, and More (Report, Copy link, Delete for the author). On
+  a full-screen tile they run down the right side; on a page they sit in one row under
+  the post.
+- Comments never open a new screen. On a page, a "Comments <count>" box shows the top
+  comment; tapping it, or the comment button, slides a panel up from the bottom (about
+  60% of the screen, 360 ms, motion-safe) with the comments, replies and the comment
+  box. A playing video keeps playing behind it. Close with ✕, the dimmed area or Back.
+- Events show Going, Maybe and Can't go on the opened tile.
+- Default profile pictures (no photo yet) are a person silhouette in a coloured circle;
+  the colour is picked from a fixed palette by user, so placeholders vary.
 
 Screens
 - Landing (Three.js hero) · Register/Login · 404
-- Home: Search and Notifications buttons (notifications come after the beta), a row of
-  your circles plus "Find more" (opens Explore), type chips, the board, Pin.
-- Explore: category chips (All, Football, Movies, Books), a "Live now" strip, and every
-  circle as a row with picture, member count, description and Join.
-- Circle page: back, picture, name, members and pins count, Join/Joined, type chips, the
-  board, Pin. Leaving a circle removes its pins from Home.
-- Post detail: the type's own layout, Save, More (Report, Copy link, Delete for the
-  author), comments oldest first with Reply and Save on each, and a comment box with a
-  "Replying to <name>" bar when replying.
+- Home: title, Search and Notifications buttons (notifications come after the beta), a
+  row of your circles as photos plus "Find more" (opens Explore), the live box, the
+  feed, Pin.
+- Explore: title centred; Search and + top right; category chips (All, Football,
+  Movies, Books); one row per circle with picture, members and Join, its posts
+  scrolling sideways three across.
+- Circle page: back, picture, name, members and posts count, Join/Joined, the live box,
+  the feed (same as Home, this circle only), Pin. Leaving a circle removes its posts
+  from Home.
+- Live: live posts from your circles, newest first.
+- Post detail: see "Opened posts" above. Comments oldest first with Reply and Save on
+  each, and a "Replying to <name>" bar when replying.
 - Create screen per type: its own fields (section 14); Pin turns on when the required
   fields are filled.
-- Profile (Discord-style, section 11): banner, photo or 3D header, name, @username,
-  badges; Edit profile and Saved on your own, Add friend and Message on others; tabs
-  Main, Pins (their posts as a board), Activity, Crafts.
+- Profile (Discord-style, section 11): cork banner, photo or 3D header, name, @username,
+  status bubble, badges; Edit profile on your own, Follow and Message on others; tabs
+  Main, Posts, Diary, plus Saved on your own. Your own profile also shows "Post to…"
+  (Circles, Feed, Story) and Circles and Friends cards.
+- Status bubble: anything on the user's mind (what they're watching or reading, a mood,
+  a thought), typed by the user, emoji allowed, up to 60 characters (may be raised
+  later). A small mood picker comes later.
 - Saved (own profile only): private; Posts tab as a board, Comments tab with the post
   each comment came from.
 - Chats: Chats and Requests tabs; a conversation screen (section 12).
 - Search: Circles, People, Posts; needs at least 2 characters.
 - Settings: profile picture (Photo or 3D), Data saver, theme, invite friends, log out.
 
-Still to design: where the Hot/New sort sits on the board, where the live circle chat
-sits on the circle page, and the desktop layout.
+Still to design: Hot/New sorting (the feed is newest first for now), where the live
+circle chat sits on the circle page, Saved and profile Posts in the new feed style, and
+the desktop layout.
 
-States: empty, loading (skeletons), error/offline, long content, large numbers (12.4k).
+States: empty, loading, error/offline, long content, large numbers (12.4k).
+- First load of a screen: skeletons (grey blocks in the shape of the content).
+- Every other screen loading: the Jelly loader (Tagin red and cork, 24px) when a screen
+  loads without a skeleton or refreshes, when the connection is poor or drops, and at
+  the end of a feed while more loads.
+- Action loading: buttons that run an action (Done, Log in, Submit) show a spinner
+  (Remix Loader 2, 18px) with a busy label such as "Saving", and are switched off until
+  the action finishes.
+- Error/offline: the astronaut on a soft cloud, a heading ("You're offline" when the
+  phone has no connection, otherwise the screen's own, e.g. "Couldn't load circles"),
+  "Check your connection and try again." and a Retry button. Retry shows the Jelly
+  loader; screens reload by themselves when the connection returns.
+- With reduced motion, loaders and spinners stay still.
 Colours: charcoal accent, light and dark themes. All colours are tokens in
 client/src/index.css; components never use fixed colour values. Colour never carries
 meaning on its own (the active tab also has a dot and aria-current).
@@ -441,10 +498,15 @@ time in the app or for outrage.
 ### Content sources
 | Source | What | Who |
 |---|---|---|
-| Programmed | Weekly prompts, events, polls, predictions | Team (the backbone in the beta) |
+| Programmed | Weekly prompts, events, polls, predictions | Team (the backbone in the beta), posting as the official Tagin account |
 | User posts | Takes, reactions, ratings | Members |
 | Data-driven | Fixtures, scores, leaderboards, result cards | Automatic (NPFL entered by hand in the beta) |
 | Hosts | Shows, later Pinned Radio | Media partners |
+
+Programmed content is posted by an official Tagin account: ordinary posts that carry an
+Official badge. The account can pin one post to the top of a circle's feed
+(Circle.pinnedPost). A separate Prompt model with scheduling can come later if the
+daily routine gets hard to keep up.
 
 ### Weekly rhythm (football-first beta, Lagos time)
 | Day | Content |
@@ -722,20 +784,21 @@ before launch.
 | Moderation | Video reports outgrow the founders | Moderation queue, automatic content checks |
 
 ## 14. Post types
-Every post is one of six types. Each has its own create screen, note style on the board
-and layout when opened. "Ehen!" is the label of the like button (Likes, section 1).
+Every post is one of six types. Each has its own create screen and layout when opened;
+in the feed, types are not labelled (section 7, The feed). The like button is a plain
+heart with a count.
 
 | Type | Note colour | details | Required | Media |
 |---|---|---|---|---|
-| Take | purple | sideA, sideB (1–30 each); vote counts | text, both sides | photo or video |
+| Take | purple | none (a captioned post; voting comes later as app voting) | text | photo or video |
 | Match | dark ticket | home, away (1–20), homeGoals, awayGoals (0–99) | all four | none |
 | Diary | pink | title (1–80), creator (0–60), rating (0.5–5 in halves) or progress (0–100 %) | title, rating or progress | photo |
 | Moment | teal | none (text is the caption, 0–140) | photo or video | photo or video |
 | Live | white with a red LIVE label | score (1–30), updates [{ minute (1–4), text (1–200) }], at most 100 | score and a first update | none |
 | Event | yellow poster | title (1–60), startsAt, place (0–60); going count | title, startsAt | photo or video (poster) |
 
-- Take: members pick a side once (they can change it); percentages show after voting.
-- Match: a score prediction; Ehen! is the one-tap reaction.
+- Take: an opinion as text, with an optional photo or video. No sides or votes in the beta.
+- Match: a score prediction; like is the one-tap reaction.
 - Diary: logs a film or book; reading progress shows as a bar.
 - Moment: answers the circle's prompt (for example "Kick-off moment").
 - Live: only the author adds updates; the post shows the latest one, the opened post
