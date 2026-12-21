@@ -1,4 +1,5 @@
 import { seedCircles } from "../modules/circles/index.js";
+import { ensurePostIndexes } from "../modules/posts/index.js";
 import { connectDB, disconnectDB } from "../shared/config/db.js";
 
 async function main(): Promise<void> {
@@ -8,6 +9,8 @@ async function main(): Promise<void> {
     console.info(
       `Circles: ${String(circles.created)} created, ${String(circles.existing)} already there`,
     );
+    await ensurePostIndexes();
+    console.info("Post indexes ready");
   } finally {
     await disconnectDB();
   }

@@ -38,3 +38,9 @@ export interface PublicCircle {
   memberCount: number;
   isMember: boolean;
 }
+
+export interface CircleRef {
+  id: string;
+  slug: string;
+  name: string;
+}
