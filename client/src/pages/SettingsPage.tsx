@@ -25,7 +25,7 @@ export default function SettingsPage(): JSX.Element {
       onAnimationEnd={page.onAnimationEnd}
       className={`flex flex-col ${pageSlideClass(page.isClosing)}`}
     >
-      <header className="-mx-4 -mt-4 flex min-h-[58px] items-center gap-2.5 border-b border-line px-3.5 pt-3 pb-2.5">
+      <header className="-mx-4 -mt-4 flex min-h-[58px] items-center gap-2 border-b border-line px-4 pt-4 pb-2">
         <button
           type="button"
           onClick={page.close}
@@ -38,10 +38,10 @@ export default function SettingsPage(): JSX.Element {
           Settings
         </h1>
       </header>
-      <section aria-labelledby="settings-account" className="pt-3">
+      <section aria-labelledby="settings-account" className="pt-4">
         <h2
           id="settings-account"
-          className="mt-4 mb-1.5 text-xs font-extrabold tracking-[0.08em] text-ink-muted uppercase"
+          className="mt-4 mb-2 text-xs font-bold tracking-[0.08em] text-ink-muted uppercase"
         >
           Account
         </h2>

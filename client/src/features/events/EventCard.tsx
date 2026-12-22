@@ -15,7 +15,7 @@ export function EventCard({ event, now }: EventCardProps): JSX.Element {
   const Icon = style.icon;
 
   return (
-    <article className="flex items-center gap-3 rounded-card bg-surface p-3">
+    <article className="flex items-center gap-2 rounded-card bg-surface p-4">
       <div
         className={`flex size-16 shrink-0 items-center justify-center rounded-tile text-ink ${style.tileClass}`}
       >
@@ -25,7 +25,7 @@ export function EventCard({ event, now }: EventCardProps): JSX.Element {
         <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">
           {formatWhen(event.startsAt, now)} . {event.circle.name}
         </p>
-        <h3 className="line-clamp-2 font-display font-semibold leading-snug">
+        <h3 className="line-clamp-2 font-display font-bold leading-snug">
           {displayTitle(event)}
         </h3>
         <p className="text-sm text-ink-muted">{attendanceLabel(event)}</p>
@@ -51,9 +51,9 @@ export function EventSection({
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2">
       <h2 className="font-display text-lg font-bold">{title}</h2>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {events.map((event) => (
           <li key={event.id}>
             <EventCard event={event} now={now} />

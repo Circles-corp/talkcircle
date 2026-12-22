@@ -55,7 +55,7 @@ const BANNER_BUTTON =
   "flex size-8 items-center justify-center rounded-full bg-white/75 text-[#0e0e12] disabled:cursor-default";
 
 const BUBBLE =
-  "flex w-full items-center gap-2 rounded-full border border-line bg-canvas px-2 py-[4px] text-start text-[13px] break-words";
+  "flex w-full items-center gap-2 rounded-full border border-line bg-canvas px-2 py-1 text-start text-sm break-words";
 
 interface StatusBubbleProps {
   status: string;
@@ -171,7 +171,7 @@ export function ProfileScreen({
           ) : null}
         </div>
       </div>
-      <div className="relative z-10 -mt-[58px] flex items-end gap-2.5">
+      <div className="relative z-10 -mt-[58px] flex items-end gap-2">
         <div
           aria-hidden="true"
           className="flex size-[116px] shrink-0 items-center justify-center rounded-full border-[6px] border-canvas bg-surface text-icon-muted"
@@ -181,9 +181,9 @@ export function ProfileScreen({
         <StatusBubble status={status} isMine={isMine} onEdit={onEditStatus} />
       </div>
 
-      <div className="flex flex-col gap-3 pt-3">
+      <div className="flex flex-col gap-2 pt-4">
         <div>
-          <h1 className="flex items-center gap-1.5 text-[22px] leading-tight font-medium">
+          <h1 className="flex items-center gap-2 text-2xl leading-tight font-medium">
             {profile.displayName}
             {isMine ? (
               <RiArrowDownSLine
@@ -193,24 +193,24 @@ export function ProfileScreen({
               />
             ) : null}
           </h1>
-          <div className="flex flex-wrap items-center gap-1.5 text-sm text-ink">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-ink">
             <span>@{profile.username}</span>
             {firstCircle === undefined ? null : (
-              <span className="max-w-full truncate rounded-lg bg-surface px-2 py-[3px] text-xs">
+              <span className="max-w-full truncate rounded-lg bg-surface px-2 py-1 text-xs">
                 {firstCircle.name}
               </span>
             )}
           </div>
         </div>
-        <div className="flex gap-[18px] text-[13px] text-ink-muted">
+        <div className="flex gap-4 text-sm text-ink-muted">
           <p>
-            <span className="font-semibold text-ink">
+            <span className="font-medium text-ink">
               {formatCount(followerCount)}
             </span>{" "}
             {followerLabel(followerCount)}
           </p>
           <p>
-            <span className="font-semibold text-ink">
+            <span className="font-medium text-ink">
               {formatCount(profile.followingCount)}
             </span>{" "}
             following
@@ -224,7 +224,7 @@ export function ProfileScreen({
       <div
         role="tablist"
         aria-label="Profile sections"
-        className="mt-[18px] flex border-b border-line"
+        className="mt-4 flex border-b border-line"
       >
         {tabs.map((item) => {
           const isSelected = item.id === tab;
@@ -240,7 +240,7 @@ export function ProfileScreen({
               onClick={() => {
                 setTab(item.id);
               }}
-              className={`relative flex flex-1 flex-col items-center gap-[3px] pt-2 pb-2.5 text-[11px] ${isSelected ? "text-ink" : "text-ink-muted"}`}
+              className={`relative flex flex-1 flex-col items-center gap-1 pt-2 pb-2 text-xs ${isSelected ? "text-ink" : "text-ink-muted"}`}
             >
               <Icon aria-hidden="true" size={18} className={ICON_EDGE} />
               {item.label}
@@ -259,7 +259,7 @@ export function ProfileScreen({
         id="profile-panel"
         role="tabpanel"
         aria-labelledby={`profile-tab-${tab}`}
-        className="flex flex-col gap-[18px] py-4"
+        className="flex flex-col gap-4 py-4"
       >
         {tab === "main" ? (
           <>
@@ -269,7 +269,7 @@ export function ProfileScreen({
             <FriendsCard isMine={isMine} />
             {bio === "" ? null : (
               <section>
-                <h2 className="mb-1.5 text-[13px] font-medium">Bio</h2>
+                <h2 className="mb-2 text-sm font-medium">Bio</h2>
                 <p className="text-sm leading-normal break-words whitespace-pre-line">
                   {bio}
                 </p>
@@ -277,7 +277,7 @@ export function ProfileScreen({
             )}
             {memberSince === null ? null : (
               <section>
-                <h2 className="mb-1.5 text-[13px] font-medium">Member since</h2>
+                <h2 className="mb-2 text-sm font-medium">Member since</h2>
                 <p className="flex items-center gap-2 text-sm text-ink-muted">
                   <RiPriceTag3Line
                     aria-hidden="true"
@@ -292,7 +292,7 @@ export function ProfileScreen({
         ) : (
           <>
             {tab === "saved" ? (
-              <p className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+              <p className="flex items-center justify-center gap-2 text-xs text-ink-muted">
                 <RiLockLine
                   aria-hidden="true"
                   size={14}
@@ -301,7 +301,7 @@ export function ProfileScreen({
                 Only you can see what you save.
               </p>
             ) : null}
-            <p className="py-6 text-center text-[13px] text-ink-muted">
+            <p className="py-6 text-center text-sm text-ink-muted">
               {EMPTY_TAB_TEXT[tab]}
             </p>
           </>

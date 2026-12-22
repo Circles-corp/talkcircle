@@ -57,7 +57,7 @@ export default function CirclePage(): JSX.Element {
         </p>
         <Link
           to={ROUTES.explore}
-          className="flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-on-accent"
+          className="flex min-h-11 items-center rounded-full bg-accent px-4 font-medium text-on-accent"
         >
           Explore circles
         </Link>
@@ -102,7 +102,7 @@ export default function CirclePage(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-2">
         {backButton}
         <span
           aria-hidden="true"
@@ -111,7 +111,7 @@ export default function CirclePage(): JSX.Element {
           <Icon size={20} className={ICON_EDGE} />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-xl font-bold">
+          <h1 className="truncate font-display text-2xl font-bold">
             {circle.name}
           </h1>
           <p className="text-sm text-ink-muted">
@@ -125,7 +125,7 @@ export default function CirclePage(): JSX.Element {
         aria-label="Pins"
         className="flex flex-col items-center gap-1 rounded-card bg-cork px-4 py-16 text-center"
       >
-        <p className="font-display font-semibold">No pins here yet</p>
+        <p className="font-display font-bold">No pins here yet</p>
         <p className="text-sm text-ink-muted">
           {circle.isMember
             ? "Be the first to pin something."

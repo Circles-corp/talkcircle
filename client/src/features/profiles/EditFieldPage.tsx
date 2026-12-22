@@ -5,7 +5,7 @@ import { toApiProblem } from "../../lib/apiError.ts";
 import { FIELD_SPECS, fieldError, type EditableField } from "./editFields.ts";
 
 const INPUT =
-  "block w-full resize-none rounded-none border-0 border-b border-ink bg-transparent py-2 text-[13px] leading-snug text-ink outline-none placeholder:text-icon-muted";
+  "block w-full resize-none rounded-none border-0 border-b border-ink bg-transparent py-2 text-sm leading-snug text-ink outline-none placeholder:text-icon-muted";
 
 interface EditFieldPageProps {
   field: EditableField;
@@ -74,12 +74,12 @@ export function EditFieldPage({
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex h-12 items-center px-2.5">
+      <div className="flex h-12 items-center px-2">
         <button
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="h-9 min-w-14 px-1.5 text-start text-[13px] text-ink"
+          className="h-9 min-w-14 px-2 text-start text-sm text-ink"
         >
           Cancel
         </button>
@@ -93,15 +93,15 @@ export function EditFieldPage({
           }}
           disabled={!canFinish}
           aria-busy={isLoading}
-          className="flex h-9 min-w-14 items-center justify-end gap-1.5 px-1.5 text-[13px] font-medium text-tagin disabled:text-ink-muted"
+          className="flex h-9 min-w-14 items-center justify-end gap-2 px-2 text-sm font-medium text-tagin disabled:text-ink-muted"
         >
           {isLoading ? <ActionSpinner /> : null}
           {isLoading ? "Saving" : "Done"}
         </button>
       </div>
 
-      <div className="px-4 py-3.5">
-        <div className="flex justify-between text-[11px] text-icon-muted">
+      <div className="px-4 py-4">
+        <div className="flex justify-between text-xs text-icon-muted">
           <label htmlFor={inputId}>{spec.title}</label>
           <span id={countId}>
             {value.length}/{spec.max}
@@ -147,19 +147,17 @@ export function EditFieldPage({
         <p
           id={`edit-${field}-error`}
           aria-live="polite"
-          className="min-h-4 pt-1 text-[11px] text-danger"
+          className="min-h-4 pt-1 text-xs text-danger"
         >
           {inputError}
         </p>
         {saveError === null ? null : (
-          <p role="alert" className="pb-1 text-[11px] text-danger">
+          <p role="alert" className="pb-1 text-xs text-danger">
             {saveError}
           </p>
         )}
         {spec.help === "" ? null : (
-          <p className="text-[11px] leading-normal text-icon-muted">
-            {spec.help}
-          </p>
+          <p className="text-xs leading-normal text-icon-muted">{spec.help}</p>
         )}
       </div>
     </div>

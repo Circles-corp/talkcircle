@@ -16,10 +16,10 @@ export function CircleRow({ circle }: CircleRowProps): JSX.Element {
   const Icon = style.icon;
 
   return (
-    <article className="flex items-center gap-3 py-3">
+    <article className="flex items-center gap-2 py-4">
       <Link
         to={circlePath(circle.slug)}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-tile"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-tile"
       >
         <span
           aria-hidden="true"
@@ -28,9 +28,7 @@ export function CircleRow({ circle }: CircleRowProps): JSX.Element {
           <Icon size={22} className={ICON_EDGE} />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate font-display font-semibold">
-            {circle.name}
-          </span>
+          <span className="truncate font-display font-bold">{circle.name}</span>
           <span className="truncate text-sm text-ink-muted">
             {memberLabel(circle.memberCount)} · {circle.description}
           </span>

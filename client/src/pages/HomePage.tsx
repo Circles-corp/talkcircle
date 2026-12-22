@@ -49,7 +49,7 @@ export default function HomePage(): JSX.Element {
       data.live.length + data.today.length + data.thisWeek.length > 0;
     if (!hasAnyEvents) {
       return (
-        <div className="flex flex-col items-start gap-3 rounded-card bg-surface p-5">
+        <div className="flex flex-col items-start gap-2 rounded-card bg-surface p-4">
           <h2 className="font-display text-lg font-bold">
             No events in your circles yet
           </h2>
@@ -58,7 +58,7 @@ export default function HomePage(): JSX.Element {
           </p>
           <Link
             to={ROUTES.explore}
-            className="flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-on-accent"
+            className="flex min-h-11 items-center rounded-full bg-accent px-4 font-medium text-on-accent"
           >
             Explore circles
           </Link>
@@ -85,7 +85,7 @@ export default function HomePage(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-logo text-3xl font-bold xl:sr-only">{APP_NAME}</h1>
+      <h1 className="font-logo text-2xl font-bold xl:sr-only">{APP_NAME}</h1>
       {renderContent()}
     </div>
   );

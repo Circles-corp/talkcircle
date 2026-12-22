@@ -51,18 +51,18 @@ const POST_TARGETS: readonly PostTarget[] = [
 
 export function PostToCard(): JSX.Element {
   return (
-    <section aria-labelledby="post-to-title" className="pt-[18px]">
-      <h2 id="post-to-title" className="mb-2 text-[13px] font-medium">
+    <section aria-labelledby="post-to-title" className="pt-4">
+      <h2 id="post-to-title" className="mb-2 text-sm font-medium">
         Post to…
       </h2>
-      <ul className="rounded-[20px] bg-surface px-3.5 py-1">
+      <ul className="rounded-[20px] bg-surface px-4 py-1">
         {POST_TARGETS.map((target) => {
           const Icon = target.icon;
           const ActionIcon = target.actionIcon;
           return (
             <li
               key={target.title}
-              className="flex items-center gap-3 border-line py-2.5 not-first:border-t"
+              className="flex items-center gap-2 border-line py-2 not-first:border-t"
             >
               <span
                 aria-hidden="true"
@@ -80,7 +80,7 @@ export function PostToCard(): JSX.Element {
                 type="button"
                 disabled
                 aria-label={`${target.action} to ${target.title}`}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-canvas px-3 text-[13px] font-medium text-ink disabled:cursor-default"
+                className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-canvas px-4 text-sm font-medium text-ink disabled:cursor-default"
               >
                 <ActionIcon
                   aria-hidden="true"

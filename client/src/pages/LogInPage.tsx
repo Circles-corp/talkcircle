@@ -145,7 +145,7 @@ export default function LogInPage(): JSX.Element {
       </form>
       <p className="text-center text-sm text-ink-muted">
         New here?{" "}
-        <Link to={ROUTES.signup} className="font-bold text-ink underline">
+        <Link to={ROUTES.signup} className="font-medium text-ink underline">
           Join with an invite
         </Link>
       </p>

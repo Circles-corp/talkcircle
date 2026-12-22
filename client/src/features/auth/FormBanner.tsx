@@ -12,7 +12,7 @@ export function FormBanner({ message }: FormBannerProps): JSX.Element | null {
   return (
     <div
       role="alert"
-      className="flex gap-2 rounded-tile bg-tint-pink px-3.5 py-3 text-sm"
+      className="flex gap-2 rounded-tile bg-tint-pink px-4 py-4 text-sm"
     >
       <RiErrorWarningLine
         aria-hidden="true"

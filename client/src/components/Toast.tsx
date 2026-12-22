@@ -18,7 +18,7 @@ export function Toast({ message, onDone }: ToastProps): JSX.Element {
   return (
     <div
       role="status"
-      className="fixed inset-x-3.5 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-xl rounded-[12px] bg-cork px-3.5 py-2.5 text-[13px] text-ink md:bottom-8"
+      className="fixed inset-x-3.5 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-xl rounded-[12px] bg-cork px-4 py-2 text-sm text-ink md:bottom-8"
     >
       {message}
     </div>

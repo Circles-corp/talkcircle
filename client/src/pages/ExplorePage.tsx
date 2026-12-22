@@ -25,7 +25,7 @@ function ExploreSkeleton(): JSX.Element {
     <div
       role="status"
       aria-label="Loading circles"
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-2"
     >
       {SKELETON_ROWS.map((row) => (
         <div
@@ -68,7 +68,7 @@ export default function ExplorePage(): JSX.Element {
 
     if (sections.length === 0) {
       return (
-        <p className="rounded-card bg-surface p-5 text-sm text-ink-muted">
+        <p className="rounded-card bg-surface p-4 text-sm text-ink-muted">
           No circles here yet.
         </p>
       );
@@ -102,8 +102,8 @@ export default function ExplorePage(): JSX.Element {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex items-center justify-between gap-3">
+    <div className="flex flex-col gap-6">
+      <header className="flex items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold">Explore</h1>
         <Link
           to={ROUTES.search}
@@ -128,7 +128,7 @@ export default function ExplorePage(): JSX.Element {
             }}
             className={
               filter === option
-                ? "min-h-11 shrink-0 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent"
+                ? "min-h-11 shrink-0 rounded-full bg-accent px-4 text-sm font-medium text-on-accent"
                 : "min-h-11 shrink-0 rounded-full bg-surface px-4 text-sm text-ink"
             }
           >

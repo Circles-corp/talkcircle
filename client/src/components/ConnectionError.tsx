@@ -75,16 +75,16 @@ export function ConnectionError({
           className="absolute top-[52%] left-1/2 -translate-x-1/2 -translate-y-1/2"
         />
       </div>
-      <Heading className="mt-3 text-[15px] font-medium text-ink">
+      <Heading className="mt-4 text-base font-medium text-ink">
         {isOnline ? title : OFFLINE_TITLE}
       </Heading>
-      <p className="mt-1 text-[13px] text-ink-muted">
+      <p className="mt-1 text-sm text-ink-muted">
         Check your connection and try again.
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 h-9 rounded-full border border-line px-4 text-[13px] font-medium text-ink"
+        className="mt-4 h-9 rounded-full border border-line px-4 text-sm font-medium text-ink"
       >
         Retry
       </button>

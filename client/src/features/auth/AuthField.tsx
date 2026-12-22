@@ -44,19 +44,19 @@ export function AuthField({
     .join(" ");
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold">
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <div
         className={
           error === null
-            ? "flex min-h-12 items-center rounded-control border border-line bg-surface px-3 focus-within:border-ink"
-            : "flex min-h-12 items-center rounded-control border border-danger bg-surface px-3"
+            ? "flex min-h-12 items-center rounded-control border border-line bg-surface px-4 focus-within:border-ink"
+            : "flex min-h-12 items-center rounded-control border border-danger bg-surface px-4"
         }
       >
         {prefix === undefined ? null : (
-          <span aria-hidden="true" className="pr-0.5 text-ink-muted">
+          <span aria-hidden="true" className="pr-1 text-ink-muted">
             {prefix}
           </span>
         )}
@@ -78,8 +78,8 @@ export function AuthField({
           onBlur={onBlur}
           className={
             uppercase
-              ? "min-w-0 flex-1 bg-transparent py-3 text-base uppercase outline-none"
-              : "min-w-0 flex-1 bg-transparent py-3 text-base outline-none"
+              ? "min-w-0 flex-1 bg-transparent py-4 text-base uppercase outline-none"
+              : "min-w-0 flex-1 bg-transparent py-4 text-base outline-none"
           }
         />
         {isPassword ? (
@@ -90,7 +90,7 @@ export function AuthField({
             onClick={() => {
               setIsPasswordVisible((current) => !current);
             }}
-            className="min-h-11 pl-3 text-sm font-bold"
+            className="min-h-11 pl-4 text-sm font-medium"
           >
             {isPasswordVisible ? "Hide" : "Show"}
           </button>
