@@ -27,6 +27,7 @@ easy to review. Pull requests that don't follow them will be asked to change bef
 - Every value used in more than one place lives in one constant (for example `ROUTES` for paths).
 
 ### Client
+- Follow `docs/DESIGN.md` for type sizes, weights, spacing, states and component conventions.
 - Colours, radii and fonts come only from the tokens in `client/src/index.css`. Never use raw hex values in components.
 - Never build Tailwind class names dynamically (`bg-${colour}`). Write full class names.
 - Accessibility: touch targets at least 44px, every icon-only button has an `aria-label`,
