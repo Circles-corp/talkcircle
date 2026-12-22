@@ -6,7 +6,7 @@ import { ICON_EDGE } from "../../components/iconEdge.ts";
 import type { PublicCircle } from "../../types/circle.ts";
 import { CATEGORY_STYLE } from "../events/categoryStyle.ts";
 
-const CARD = "rounded-[20px] bg-surface px-4 py-3.5";
+const CARD = "rounded-[20px] bg-surface px-4 py-4";
 
 interface CirclesCardProps {
   circles: readonly PublicCircle[];
@@ -16,20 +16,20 @@ export function CirclesCard({ circles }: CirclesCardProps): JSX.Element {
   return (
     <section
       aria-labelledby="profile-circles"
-      className={`flex flex-col gap-2.5 ${CARD}`}
+      className={`flex flex-col gap-2 ${CARD}`}
     >
-      <h2 id="profile-circles" className="mb-1.5 text-[13px] font-medium">
+      <h2 id="profile-circles" className="mb-2 text-sm font-medium">
         Circles
       </h2>
       {circles.length === 0 ? (
-        <p className="text-[13px] text-ink-muted">No circles yet</p>
+        <p className="text-sm text-ink-muted">No circles yet</p>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-2">
           {circles.map((circle) => (
             <li key={circle.id}>
               <Link
                 to={circlePath(circle.slug)}
-                className="flex items-center gap-3 text-sm text-ink"
+                className="flex items-center gap-2 text-sm text-ink"
               >
                 <span
                   aria-hidden="true"
@@ -58,12 +58,12 @@ export function FriendsCard({ isMine }: FriendsCardProps): JSX.Element {
   return (
     <section
       aria-labelledby="profile-friends"
-      className={`flex items-center justify-between gap-3 ${CARD}`}
+      className={`flex items-center justify-between gap-2 ${CARD}`}
     >
-      <h2 id="profile-friends" className="text-[13px] font-medium">
+      <h2 id="profile-friends" className="text-sm font-medium">
         {isMine ? "Friends" : "Mutual friends"}
       </h2>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-sm text-ink-muted">
         {isMine ? "No friends yet" : "No mutual friends yet"}
       </p>
     </section>

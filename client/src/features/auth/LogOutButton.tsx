@@ -23,7 +23,7 @@ export function LogOutButton(): JSX.Element {
         onClick={() => {
           void handleLogOut();
         }}
-        className="flex w-full items-center border-b border-line py-3.5 text-start text-[15px] text-live disabled:opacity-60"
+        className="flex w-full items-center border-b border-line py-4 text-start text-base text-live disabled:opacity-60"
       >
         {isLoading ? "Logging out..." : "Log out"}
       </button>

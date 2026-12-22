@@ -13,9 +13,9 @@ import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 export type EditStart = "list" | "status";
 
-const ROW = "flex min-h-11 w-full items-stretch pl-3.5 text-start text-[13px]";
+const ROW = "flex min-h-11 w-full items-stretch pl-4 text-start text-sm";
 const ROW_VALUE =
-  "flex min-w-0 flex-1 items-center gap-1.5 border-b border-line pr-3.5";
+  "flex min-w-0 flex-1 items-center gap-2 border-b border-line pr-4";
 
 interface FieldRowProps {
   label: string;
@@ -130,12 +130,12 @@ export function EditProfileSheet({
         inert={openField !== null}
         className="mx-auto flex w-full max-w-xl flex-1 flex-col overflow-y-auto"
       >
-        <div className="flex h-12 items-center px-2.5">
+        <div className="flex h-12 items-center px-2">
           <button
             type="button"
             onClick={closeSheet}
             aria-label="Back"
-            className="flex h-9 w-10 items-center px-1.5 text-ink"
+            className="flex h-9 w-10 items-center px-2 text-ink"
           >
             <RiArrowLeftLine
               aria-hidden="true"

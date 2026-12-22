@@ -15,8 +15,8 @@ export function LiveEventCard({ event }: LiveEventCardProps): JSX.Element {
       : `${minute} · ${attendanceLabel(event)}`;
 
   return (
-    <article className="flex flex-col gap-2 rounded-card bg-accent p-5 text-on-accent">
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
+    <article className="flex flex-col gap-2 rounded-card bg-accent p-4 text-on-accent">
+      <p className="flex items-center gap-2 text-xs font-bold tracking-wide uppercase">
         <span aria-hidden="true" className="size-2 rounded-full bg-live" />
         Live · {event.circle.name}
       </p>
@@ -41,7 +41,7 @@ export function NothingLiveCard({
   now,
 }: NothingLiveCardProps): JSX.Element {
   return (
-    <article className="flex flex-col gap-1 rounded-card bg-surface p-5">
+    <article className="flex flex-col gap-1 rounded-card bg-surface p-4">
       <h2 className="font-display text-lg font-bold">Nothing live right now</h2>
       {nextEvent === undefined ? (
         <p className="text-sm text-ink-muted">Check back soon.</p>

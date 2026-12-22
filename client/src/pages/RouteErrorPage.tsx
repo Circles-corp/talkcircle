@@ -13,14 +13,14 @@ export function RouteErrorPage(): JSX.Element {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
-      <h1 className="font-dispaly text-3xl font-bold">Something went wrong</h1>
+      <h1 className="font-dispaly text-2xl font-bold">Something went wrong</h1>
       <p className="text-ink-muted">{describeError(error)}</p>
       <button
         type="button"
         onClick={() => {
           window.location.reload();
         }}
-        className="flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-semibold text-on-accent"
+        className="flex min-h-11 items-center justify-center rounded-full bg-accent px-4 font-medium text-on-accent"
       >
         Try again
       </button>

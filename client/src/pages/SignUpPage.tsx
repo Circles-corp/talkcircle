@@ -307,7 +307,7 @@ export default function SignUpPage(): JSX.Element {
       </form>
       <p className="text-center text-sm text-ink-muted">
         Already have an account?{" "}
-        <Link to={ROUTES.login} className="font-bold text-ink underline">
+        <Link to={ROUTES.login} className="font-medium text-ink underline">
           Log in
         </Link>
       </p>

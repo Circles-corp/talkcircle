@@ -21,7 +21,7 @@ export function AuthLayout({
   return (
     <div className="min-h-dvh bg-cork">
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 pt-4 pb-10">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             to={ROUTES.landing}
             aria-label={`Back to the ${APP_NAME} home page`}
@@ -33,20 +33,20 @@ export function AuthLayout({
               className={ICON_EDGE}
             />
           </Link>
-          <span className="font-logo text-2xl font-extrabold tracking-tight">
+          <span className="font-logo text-2xl font-bold tracking-tight">
             {APP_NAME}
           </span>
         </div>
-        <section className="relative flex flex-col gap-5 rounded-lg bg-raised px-5 pt-8 pb-6 shadow-[0_3px_0_rgba(0,0,0,0.08)]">
+        <section className="relative flex flex-col gap-6 rounded-lg bg-raised px-4 pt-8 pb-6 shadow-[0_3px_0_rgba(0,0,0,0.08)]">
           <span
             aria-hidden="true"
             className="absolute -top-2 left-1/2 size-[18px] -translate-x-1/2 rounded-full bg-pin shadow-[0_2px_0_rgba(0,0,0,0.15)]"
           />
-          <span className="self-start rounded-md bg-tint-amber px-2 py-1 text-[11px] font-extrabold tracking-[0.08em]">
+          <span className="self-start rounded-md bg-tint-amber px-2 py-1 text-xs font-bold tracking-[0.08em]">
             {sticker}
           </span>
           <header className="flex flex-col gap-1">
-            <h1 className="font-display text-3xl font-extrabold">{title}</h1>
+            <h1 className="font-display text-2xl font-bold">{title}</h1>
             <p className="text-ink-muted">{subtitle}</p>
           </header>
           {children}

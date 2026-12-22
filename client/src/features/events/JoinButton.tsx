@@ -19,12 +19,12 @@ function buttonLabel(event: CircleEvent): string {
 function buttonClass(variant: JoinButtonVariant, isGoing: boolean): string {
   if (variant === "onAccent") {
     return isGoing
-      ? "min-h-11 rounded-full px-5 font-semibold text-on-accent ring-1 ring-on-accent disabled:opacity-60"
-      : "min-h-11 rounded-full bg-canvas px-5 font-semibold text-ink disabled:opacity-60";
+      ? "min-h-11 rounded-full px-4 font-medium text-on-accent ring-1 ring-on-accent disabled:opacity-60"
+      : "min-h-11 rounded-full bg-canvas px-4 font-medium text-ink disabled:opacity-60";
   }
   return isGoing
-    ? "min-h-11 min-w-20 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-60"
-    : "min-h-11 min-w-20 rounded-full border border-icon-muted px-4 text-sm font-semibold text-ink disabled:opacity-60";
+    ? "min-h-11 min-w-20 rounded-full bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-60"
+    : "min-h-11 min-w-20 rounded-full border border-icon-muted px-4 text-sm font-medium text-ink disabled:opacity-60";
 }
 
 export function JoinButton({ event, variant }: JoinButtonProps): JSX.Element {

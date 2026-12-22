@@ -17,7 +17,7 @@ export function SubmitButton({
       type="submit"
       disabled={isBusy}
       aria-busy={isBusy}
-      className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-accent px-5 text-base font-extrabold text-on-accent disabled:opacity-60"
+      className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-accent px-4 text-base font-medium text-on-accent disabled:opacity-60"
     >
       {isBusy ? <ActionSpinner /> : null}
       {isBusy ? busyLabel : label}

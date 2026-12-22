@@ -7,15 +7,15 @@ export function BottomNav(): JSX.Element {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 rounded-[24px] border border-line bg-raised shadow-[0_8px_24px_rgba(0,0,0,0.18)] md:hidden"
+      className="fixed inset-x-7 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 rounded-[29px] border border-line bg-raised shadow-[0_8px_24px_rgba(0,0,0,0.18)] md:hidden"
     >
-      <ul className="mx-auto flex max-w-xl items-center justify-around px-2 py-1.5">
+      <ul className="mx-auto flex max-w-xl items-center justify-around px-2 py-2">
         {NAV_ITEMS.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
               aria-label={item.label}
-              className="flex size-11 items-center justify-center"
+              className="flex size-9 items-center justify-center"
             >
               {({ isActive }) => {
                 const Icon = isActive ? item.activeIcon : item.icon;

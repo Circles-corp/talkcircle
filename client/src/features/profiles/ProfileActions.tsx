@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 const BUTTON =
-  "inline-flex h-[42px] items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-medium disabled:cursor-default";
+  "inline-flex h-[42px] items-center justify-center gap-2 rounded-[12px] px-4 text-base font-medium disabled:cursor-default";
 
 interface MyProfileActionsProps {
   onEdit: () => void;
@@ -36,7 +36,7 @@ export function OtherProfileActions({
   onToggleFollow,
 }: OtherProfileActionsProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex gap-2">
         <button
           type="button"
