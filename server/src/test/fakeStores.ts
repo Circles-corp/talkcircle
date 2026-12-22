@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { CircleItem } from "../modules/circles/index.js";
+import type { NewPost, PostItem, PostSlot } from "../modules/posts/index.js";
 import type { FollowEdge, FollowSide } from "../modules/profiles/index.js";
 import type {
   FollowDelta,
@@ -33,6 +34,8 @@ const circles = new Map<string, CircleItem>();
 const memberships = new Set<string>();
 const follows: StoredFollow[] = [];
 let followSequence = 0;
+const posts = new Map<string, PostItem>();
+let postSequence = 0;
 
 export function resetFakeStores(): void {
   users.clear();
@@ -41,6 +44,8 @@ export function resetFakeStores(): void {
   memberships.clear();
   follows.length = 0;
   followSequence = 0;
+  posts.clear();
+  postSequence = 0;
 }
 
 export function seedFakeCircle(circle: CircleItem): void {
@@ -351,4 +356,45 @@ export function releaseInviteCode(code: string): Promise<void> {
     invite.useCount -= 1;
   }
   return Promise.resolve();
+}
+
+export function insertFakePost(input: NewPost): Promise<PostItem> {
+  postSequence += 1;
+  const id = postSequence.toString(16).padStart(24, "0");
+  const post: PostItem = {
+    ...input,
+    id,
+    likeCount: 0,
+    commentCount: 0,
+    createdAt: new Date().toISOString(),
+  };
+  posts.set(id, post);
+  return Promise.resolve(post);
+}
+
+export function findFakePostById(id: string): Promise<PostItem | null> {
+  return Promise.resolve(posts.get(id) ?? null);
+}
+
+export function deleteFakePostById(id: string): Promise<boolean> {
+  return Promise.resolve(posts.delete(id));
+}
+
+export function findFakeCirclePostPage(
+  circleId: string,
+  limit: number,
+  cursor?: string,
+): Promise<PostSlot[]> {
+  const matching = [...posts.values()].filter(
+    (post) =>
+      post.circleId === circleId && (cursor === undefined || post.id < cursor),
+  );
+  const newestFirst = matching.sort((a, b) => b.id.localeCompare(a.id));
+  return Promise.resolve(
+    newestFirst.slice(0, limit).map((post) => ({ id: post.id, item: post })),
+  );
+}
+
+export function fakePostCount(): number {
+  return posts.size;
 }
