@@ -480,6 +480,32 @@ Responsive targets: 360, 390, 768, 1280+ px.
 | Long reply threads | One comment gets thousands of replies | Replies stay collapsed and paginated |
 | Two-column board | Many notes of very different heights | Place each note in the shorter column (masonry) |
 
+### Where Tagin stands (December 2026)
+- One server box (code, database and files together): never. The server runs on Render,
+  the database on MongoDB Atlas, and the client ships inside the phone apps.
+- Database on its own machine: done (Atlas).
+- Load balancer: Render already puts one in front of the server; one instance for now.
+- Cache: none on the server (RTK Query caches on each phone only).
+- Queue: none.
+- CDN: planned. Photos go to Cloudinary and videos to Mux, straight from the phone.
+- Replicas: Atlas runs every cluster as a three-node replica set, the free tier included.
+  Shards: none (free clusters can't be sharded).
+
+### Rule: the server stays stateless
+Nothing a user depends on lives in one server's memory. Sessions are JWT cookies that any
+instance can check. The two exceptions (in-memory rate-limit counters, Socket.io rooms)
+move to Redis before a second instance runs. New features may not keep state in memory.
+
+### Rule: upgrade order
+Complexity is added only when a measured limit is reached, one step at a time, in this order:
+1. Paid Atlas tier before beta traffic (free clusters allow 100 operations per second).
+2. A bigger Render instance (scale up).
+3. Redis plus a second Render instance (scale out): shared rate-limit counters and the
+   Socket.io Redis adapter.
+4. Cache and queue on that same Redis: hot reads cached; push notifications, video
+   re-checks and bulk deletes run as background jobs.
+5. Atlas read replicas or a larger tier; shards only when Atlas tiers run out.
+
 ## 9. Vision (at scale)
 - Learn mode: a distraction-free mode for study circles — channels per
   topic or week, study rooms, progress over popularity, no ranked feed or public likes.
