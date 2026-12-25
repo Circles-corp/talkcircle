@@ -21,6 +21,22 @@
   --color-tint-amber: #fff1d6;
   --color-cork: #e9dcc6;
   --color-cork-deep: #c98b5a;
+  --color-avatar-navy: #1e3a8a;
+  --color-avatar-navy-figure: #93c5fd;
+  --color-avatar-teal: #115e59;
+  --color-avatar-teal-figure: #5eead4;
+  --color-avatar-purple: #6b21a8;
+  --color-avatar-purple-figure: #d8b4fe;
+  --color-avatar-rose: #9f1239;
+  --color-avatar-rose-figure: #fda4af;
+  --color-avatar-green: #166534;
+  --color-avatar-green-figure: #86efac;
+  --color-avatar-amber: #854d0e;
+  --color-avatar-amber-figure: #fde68a;
+  --color-avatar-slate: #334155;
+  --color-avatar-slate-figure: #cbd5e1;
+  --color-avatar-rust: #9a3412;
+  --color-avatar-rust-figure: #fdba74;
 
   --font-logo: system-ui, sans-serif;
   --font-display: system-ui, sans-serif;
@@ -131,6 +147,22 @@
   --color-tint-teal: #1c3431;
   --color-tint-amber: #3a3020;
   --color-cork: #221e19;
+  --color-avatar-navy: #1e3a8a;
+  --color-avatar-navy-figure: #93c5fd;
+  --color-avatar-teal: #115e59;
+  --color-avatar-teal-figure: #5eead4;
+  --color-avatar-purple: #6b21a8;
+  --color-avatar-purple-figure: #d8b4fe;
+  --color-avatar-rose: #9f1239;
+  --color-avatar-rose-figure: #fda4af;
+  --color-avatar-green: #166534;
+  --color-avatar-green-figure: #86efac;
+  --color-avatar-amber: #854d0e;
+  --color-avatar-amber-figure: #fde68a;
+  --color-avatar-slate: #334155;
+  --color-avatar-slate-figure: #cbd5e1;
+  --color-avatar-rust: #9a3412;
+  --color-avatar-rust-figure: #fdba74;
 }
 
 @layer base {

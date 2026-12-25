@@ -31,3 +31,7 @@ SOFTWARE.
 The astronaut in `src/assets/offline-astronaut.svg` is adapted from "Space Boy Developer" by yogesh nandal on LottieFiles: https://app.lottiefiles.com/animation/1ed43904-5f30-4b13-b6e1-ff48da32b651
 
 Used under the Lottie Simple License. Recoloured to Tagin's colours and used as a still image.
+
+## Open Peeps (default avatar silhouette)
+
+The silhouette in `src/assets/default-avatar.svg` is made from the "Open Peeps" illustrations by Pablo Stanley (https://www.openpeeps.com/), taken from DiceBear's open-peeps style (https://www.dicebear.com/). The artwork is in the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), so no credit is required; it is listed here so its source is clear. Reduced to a single bald head and shoulders, filled in one colour, with no face.
