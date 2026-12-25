@@ -1,7 +1,11 @@
 # Tagin — Project Spec
 
-Tagin is where fans talk. Users join fan communities ("circles") for movies, books and
-football, follow other fans, post and discuss in circles, and chat live with other members.
+Tagin is built around the tag: you see something nice, you tag someone in, they do it and
+pass it on (section 17). You can tag people into a moment, a memory, an event, a hangout
+spot or a book. Users also join communities ("circles") for hangouts, books, movies and
+football, follow each other, post and discuss in circles, and chat live with other members.
+
+Tagin is not tied to any city, state or country (section 17, Place-neutral).
 
 ## 1. Scope
 
@@ -35,6 +39,11 @@ football, follow other fans, post and discuss in circles, and chat live with oth
 16. Mobile app: the beta ships as iOS and Android apps built with Capacitor from the same
     React code, through TestFlight and Google Play testing; there is no public web
     version in the beta (section 16)
+17. Tags: tag people into a moment, a memory, an event, a spot or a book; accept, decline
+    or pass it on (section 17)
+18. Spots and events: every event happens at a spot; spots are listed by city, without a
+    map in the beta (section 17)
+19. Notifications for tags only: a "Your tags" list and a push notification (section 17)
 
 The frontend is built first against a mock API (MSW) that follows section 5 exactly,
 so it connects to the real backend later without rewrites.
@@ -42,7 +51,7 @@ so it connects to the real backend later without rewrites.
 ### Later / startup version
 "For you" ranked Home tab, per-category ranking decay, user-created circles,
 moderation tools beyond the beta (review queue with roles, automatic content checks),
-notifications, stories, reposts, voice notes, live rooms,
+notifications for anything other than tags, stories, reposts, voice notes, live rooms,
 GIFs, more niches (e.g. fragrance), refresh tokens, appearance saved to the account,
 external movie/book/football data, circle ranks (weekly job), activity ranks weighted
 by likes received, a setting to hide your own badges, a consistent cross-device emoji set,
@@ -50,7 +59,8 @@ app voting (Take sides and polls), reposts,
 account deactivation (hide your profile and posts until you log back in), an archive
 for your own photos, videos and posts (hidden from everyone else, restorable at any time).
 See section 10 for the retention roadmap and section 11 for avatars, the wardrobe
-shop, crafts and friendships, section 12 for direct messages, section 13 for video posts and section 14 for post types.
+shop, crafts and friendships, section 12 for direct messages, section 13 for video posts,
+section 14 for post types and section 17 for tags, spots and events.
 
 ## 2. Stack
 Client: Vite, React 19, TypeScript (strict), Redux Toolkit + RTK Query, React Router,
@@ -83,8 +93,9 @@ talkcircle/
       types/
   server/
     src/
-      modules/        one folder per business area: users, invites, auth (circles, posts,
-                      events, chat, notifications are added as they are built)
+      modules/        one folder per business area: users, invites, auth, circles, posts,
+                      profiles (places, tags, chat, notifications are added as they
+                      are built)
         <name>/
           index.ts          the module's public interface: the only file other code imports
           <name>.routes.ts, <name>.controller.ts, <name>.service.ts, <name>.schemas.ts
@@ -109,18 +120,20 @@ Boundary rules, enforced by ESLint `no-restricted-imports`:
 ## 4. Data models
 User: username (unique, lowercase, 3–20, a-z 0-9 _), email (unique, lowercase),
 passwordHash (never returned), displayName (1–50), bio (0–160),
-avatar {url, publicId} | null, status (0–60), isOfficial (default false; only the
-Tagin account), followerCount, followingCount, timestamps
+avatar {url, publicId} | null, homeCity (City id) | null, status (0–60), isOfficial
+(default false; only the Tagin account), followerCount, followingCount, timestamps
 
 Follow: follower, following, timestamps. Owned by follows. A user cannot follow
 themselves.
 
-Circle: name, slug (unique), category ("movies" | "books" | "football"),
+Circle: name, slug (unique), category ("movies" | "books" | "football" | "hangouts"),
 description (0–300), image {url, publicId} | null, memberCount, pinnedPost (Post id) |
 null, timestamps. Created only by the seed script; its picture must be ours or freely
 licensed.
 
 Membership: user, circle, timestamps. Owned by circles.
+
+Tag, Place and City: section 17.
 
 Post: author, circle, type ("take" | "match" | "diary" | "moment" | "live" | "event"),
 text (0–2000), details (per type, section 14), image {url, publicId, width, height} | null, video
@@ -230,7 +243,8 @@ updated in the same transaction as the post or like.
 
 Seeded circles (scripts/seed.ts, idempotent by slug):
 Movies: Marvel & DC, Nollywood, Hollywood, Bollywood, Korean Drama, Anime · Books: African Literature,
-Fantasy & Sci-Fi · Football: Premier League, La Liga, UCL, UEL, NPFL, Super Eagles
+Fantasy & Sci-Fi · Football: Premier League, La Liga, UCL, UEL, NPFL, Super Eagles ·
+Hangouts: Hangouts (one worldwide circle, section 17)
 
 ## 5. API contract (base /api/v1, JSON, auth = httpOnly cookie on web, Bearer token in the app)
 Health lives outside the version at /api/health. The app sends Authorization: Bearer <jwt>
@@ -249,7 +263,7 @@ Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _i
 | POST | /auth/logout | no | → 204, clears the session cookie (works even if the session already expired) |
 | GET | /auth/me | yes | Current user |
 | GET | /users/:username | yes | Public profile with counts and isFollowing |
-| PATCH | /users/me | yes | Update displayName, bio, avatar { publicId } |
+| PATCH | /users/me | yes | Update displayName, bio, avatar { publicId }, homeCityId (or null) |
 | GET | /users/:username/posts | yes | Profile posts, newest first |
 | POST | /users/:username/follow | yes | Idempotent follow; following yourself → 400 |
 | POST | /users/:username/block | yes | Idempotent block; blocking yourself → 400 (section 16) |
@@ -269,7 +283,7 @@ Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _i
 | POST | /media/video-upload | yes | Creates a Mux direct upload → { videoId, uploadUrl }; 20 per day |
 | GET | /media/videos/:id | yes | Owner only → { status, playbackId?, durationSec? } |
 | POST | /webhooks/mux | no | Mux events; signature checked with MUX_WEBHOOK_SECRET |
-| POST | /posts | yes | { circleId, type, text?, details, image? { publicId }, videoId?, credit?, isSpoiler? }; members only |
+| POST | /posts | yes | { circleId, type, text?, details, image? { publicId }, videoId?, credit?, isSpoiler?, tagId? }; members only; tagId finishes a tag (section 17) |
 | GET | /posts/feed | yes | → { items: FeedItem[], nextCursor }; chronological |
 | GET | /posts/:id | yes | Single post |
 | DELETE | /posts/:id | yes | Author only; deletes image or video, likes and comments |
@@ -288,6 +302,7 @@ Chronological lists page on (createdAt, _id); the Hot tab pages on (hotScore, _i
 | PATCH | /comments/:id | yes | Comment author only; sets editedAt |
 | DELETE | /comments/:id | yes | Comment author OR post author |
 | GET | /search?q=&type=circles\|people\|posts | yes | q is 2–100 chars; paginated |
+| — | /tags, /places, /cities | yes | Section 17 |
 | GET | /events/home | yes | → { live, today, thisWeek }: events in the user's circles |
 | POST | /events/:id/going | yes | Idempotent "going"; → { event } |
 | DELETE | /events/:id/going | yes | Idempotent "not going"; → { event } |
@@ -403,16 +418,17 @@ Opened posts
   60% of the screen, 360 ms, motion-safe) with the comments, replies and the comment
   box. A playing video keeps playing behind it. Close with ✕, the dimmed area or Back.
 - Events show Going, Maybe and Can't go on the opened tile.
+- Moments, Events and Diary posts about a book also have a Tag button (section 17).
 - Default profile pictures (no photo yet) are a person silhouette in a coloured circle;
   the colour is picked from a fixed palette by user, so placeholders vary.
 
 Screens
 - Landing (Three.js hero) · Register/Login · 404
-- Home: title, Search and Notifications buttons (notifications come after the beta), a
-  row of your circles as photos plus "Find more" (opens Explore), the live box, the
+- Home: title, Search and Notifications buttons (Notifications opens "Your tags" in the
+  beta), a row of your circles as photos plus "Find more" (opens Explore), the live box, the
   feed, Pin.
 - Explore: title centred; Search and + top right; category chips (All, Football,
-  Movies, Books); one row per circle with picture, members and Join, its posts
+  Movies, Books, Hangouts); one row per circle with picture, members and Join, its posts
   scrolling sideways three across.
 - Circle page: back, picture, name, members and posts count, Join/Joined, the live box,
   the feed (same as Home, this circle only), Pin. Leaving a circle removes its posts
@@ -479,6 +495,7 @@ Responsive targets: 360, 390, 768, 1280+ px.
 | Saves of a deleted viral post | Thousands of saves must be removed at once | Delete saves in background batches |
 | Long reply threads | One comment gets thousands of replies | Replies stay collapsed and paginated |
 | Two-column board | Many notes of very different heights | Place each note in the shorter column (masonry) |
+| Tags, spots and events | See section 17 | See section 17 |
 
 ### Where Tagin stands (December 2026)
 - One server box (code, database and files together): never. The server runs on Render,
@@ -517,8 +534,8 @@ Complexity is added only when a measured limit is reached, one step at a time, i
 
 Principle: content comes first, then activity, then the algorithm. A ranking algorithm
 can only sort what exists, using behaviour history the beta does not have yet.
-North-star metric: % of weekly active users attending at least one event per week.
-We optimise for coming back (matchday attendance, predictions streaks), never for raw
+North-star metric: % of finished tags that are passed on within 14 days (section 17).
+We optimise for coming back (being tagged in, finishing, passing it on), never for raw
 time in the app or for outrage.
 
 ### Content sources
@@ -534,7 +551,10 @@ Official badge. The account can pin one post to the top of a circle's feed
 (Circle.pinnedPost). A separate Prompt model with scheduling can come later if the
 daily routine gets hard to keep up.
 
-### Weekly rhythm (football-first beta, Lagos time)
+### Weekly rhythm (football circles only)
+Times follow each match, never one city. The rhythm for hangouts and books is still to be
+written.
+
 | Day | Content |
 |---|---|
 | Mon | Player ratings recap, Team of the Week vote |
@@ -575,7 +595,7 @@ Owner of daily content in the beta: to confirm (about 30 minutes a day).
   and an area label, never a home address
 - User location by consent, else a chosen city or area; store the area only
 - Never list nearby people, only circles and events
-- Rank by area (Island/Mainland, then LGA), 7-day activity and followed categories
+- Rank by city, then area, 7-day activity and followed categories
 - Consent, opt-out and deletion follow the Nigeria Data Protection Act 2023 and, for
   UK users, UK GDPR
 
@@ -778,7 +798,7 @@ Server env: MUX_TOKEN_ID, MUX_TOKEN_SECRET, MUX_WEBHOOK_SECRET (values only in .
 - Autoplay muted when at least half the video is visible; only one video plays at a time;
   tap for sound
 - Data saver setting (in Settings): no autoplay and playback capped at 480p. It is on by
-  default when the browser reports Save-Data, because mobile data is expensive in Lagos
+  default when the browser reports Save-Data, because mobile data is expensive for many users
 - Spoiler videos stay blurred with no autoplay until tapped, like spoiler photos
 
 ### Reposted clips
@@ -819,14 +839,15 @@ heart with a count.
 | Take | purple | none (a captioned post; voting comes later as app voting) | text | photo or video |
 | Match | dark ticket | home, away (1–20), homeGoals, awayGoals (0–99) | all four | none |
 | Diary | pink | title (1–80), creator (0–60), rating (0.5–5 in halves) or progress (0–100 %) | title, rating or progress | photo |
-| Moment | teal | none (text is the caption, 0–140) | photo or video | photo or video |
+| Moment | teal | placeId, happenedOn (both optional; text is the caption, 0–140) | photo or video | photo or video |
 | Live | white with a red LIVE label | score (1–30), updates [{ minute (1–4), text (1–200) }], at most 100 | score and a first update | none |
-| Event | yellow poster | title (1–60), startsAt, place (0–60); going count | title, startsAt | photo or video (poster) |
+| Event | yellow poster | title (1–60), startsAt, placeId; going count | title, startsAt, placeId | photo or video (poster) |
 
 - Take: an opinion as text, with an optional photo or video. No sides or votes in the beta.
 - Match: a score prediction; like is the one-tap reaction.
 - Diary: logs a film or book; reading progress shows as a bar.
-- Moment: answers the circle's prompt (for example "Kick-off moment").
+- Moment: answers the circle's prompt (for example "Kick-off moment") or shares a spot, an
+  event or a memory (section 17).
 - Live: only the author adds updates; the post shows the latest one, the opened post
   shows the whole timeline.
 - Event: Going, Maybe or Can't go (PostRsvp).
@@ -834,7 +855,8 @@ heart with a count.
 ## 15. Maps
 
 ### Scope
-- Phase: after the beta. Needs moderation (reports and review) and Event posts first.
+- Phase: the map comes after the beta. Needs moderation (reports and review) and Event
+  posts first. Places themselves arrive in the beta as spots, listed by city (section 17).
 - One main map for every logged-in user, filtered by circle (all, my circles, or one
   circle) and category (Businesses, Hangouts, Events, Football, Discoveries).
 - Three kinds of pin: Business (paid), Place (any member), Event (from an Event post).
@@ -876,8 +898,8 @@ heart with a count.
 ### Models
 - Place: name, category, kind (business | place), location (GeoJSON Point),
   precision (exact | area), areaLabel, circleIds, owner, status (active | hidden |
-  removed), reportCount, timestamps
-- Event post details gain an optional placeId
+  removed), reportCount, timestamps. The beta fields are in section 17; the map adds
+  the rest
 - HeatCell: cellId, activityCount, distinctUsers, windowEnd
 
 ### Indexes
@@ -981,3 +1003,135 @@ heart with a count.
 ### Open questions
 - The Tagin domain: needed for the product email and for invite links that open the app
 - The founders' review rota
+
+## 17. Tags, spots and events
+Tags are the centre of Tagin. Every feature should help someone get tagged in, finish, or
+pass it on.
+
+### The loop
+1. You see something nice and press Tag.
+2. You choose people and can add a short note.
+3. They answer "I'm in" or "Not now".
+4. They do it, and what they post finishes the tag.
+5. They pass it on to someone else. The tags link together into a chain.
+
+### What you can tag someone into
+| Kind | Target | "I'm in" means | Finished by |
+|---|---|---|---|
+| Moment | a Moment post | I was there | their own Moment |
+| Memory | a Moment with a past date (happenedOn) | I was there | their own Moment |
+| Event | an Event post | Going (sets their RSVP) | a Moment at that event's spot |
+| Spot | a Place | I'll go | a Moment at that spot |
+| Book | a Diary post in a books circle | I'll read it | a Diary post with a rating or 100% progress |
+
+A book tag copies the title and author from the tag before it, so one book never splits
+into two chains because of spelling.
+
+### Tag rules
+- You can tag people who follow you: up to 10 in one go and 20 a day.
+- Nobody can be tagged twice by the same person into the same thing.
+- "Not now" is silent. The sender keeps seeing "Sent", and after 30 days every unanswered
+  or declined tag reads "No answer", so the two look the same.
+- A person's name appears on a moment or in a chain only after they accept. They can leave
+  later, and their name goes with them.
+- People who can't be tagged (blocked, no longer following you, over a limit) are skipped
+  with one general message that never says which reason applied.
+- Answering a tag in a circle you have not joined asks you to join it first.
+- A tag is finished only by a post, never by pressing a button.
+- If the target is deleted, open tags are deleted. Finished tags stay in the chain as "No
+  longer available".
+- The note goes through the word filter and can be reported (section 16).
+
+### Spots and events
+- A spot is a Place. Its page shows who found it, upcoming events and past moments.
+- Every event happens at a spot: pick one or add a new one. After the event, its moments
+  stay on the spot.
+- "Found by" is the person who added the spot.
+- Private homes: only the city and area are stored, never an address or a pin.
+- Adding a spot suggests existing spots with the same name in that city first. At most 5
+  new spots per user per day (section 15).
+- A moment at a spot can wait before it appears: now, after 3 hours or tomorrow, so nobody
+  can follow someone there. Until then only the author sees it, and it takes its place in
+  the feed when it appears.
+- The beta lists spots by city and area. The map comes later (section 15).
+
+### Place-neutral
+- No city, state or country is built into the code or the app's wording.
+- One worldwide Hangouts circle. The city belongs to the spot, not to the circle.
+- Cities come from GeoNames (CC BY 4.0) and are stored by their GeoNames id, never as
+  typed text. Settings credits GeoNames.
+- A city page exists once it has its first spot, so there are no empty cities.
+- The home city is optional, chosen by the user, can be changed at any time and is never
+  detected.
+- Event times are stored in UTC and shown in the spot's time zone.
+- Built for everywhere, launched city by city: the beta starts where testers already know
+  each other. A country's privacy rules are checked before Tagin is promoted there.
+
+### Models
+- Tag { from, to, targetType ("post" | "place"), target, kind ("moment" | "memory" |
+  "event" | "spot" | "book"), bookTitle, bookCreator, note (0–140), status ("sent" | "in" |
+  "declined" | "done"), parent (Tag id) | null, root (Tag id), resultPost (Post id) |
+  null, answeredAt | null, doneAt | null, timestamps }. The server sets kind.
+  "No answer" is worked out from createdAt when read, never stored.
+- Place { name (1–60), city, area (1–60), isPrivate, foundBy, status ("active" | "hidden" |
+  "removed"), timestamps }. The map adds the exact location later.
+- City { geonameId, name, region, countryCode, timeZone, population }. Loaded by a script.
+- Post gains visibleFrom (the time it appears; the same as createdAt unless it waits).
+
+### Indexes
+| Collection | Index | Purpose |
+|---|---|---|
+| tags | { to, status, createdAt } | Your tags |
+| tags | { from, createdAt } | Daily limit, tags you sent |
+| tags | { from, to, targetType, target } unique | No double tags |
+| tags | { root, createdAt } | The chain |
+| places | { city, status, createdAt } | Spots in a city |
+| cities | { geonameId } unique; { name } | City lookup and search |
+
+### API (base /api/v1, logged in)
+| Method | Path | Notes |
+|---|---|---|
+| POST | /tags | { targetType, targetId, to: [userId], note?, parentId? } → 201 { tags, skippedCount } |
+| GET | /tags/inbox?cursor= | Your tags, newest first |
+| GET | /tags/sent?cursor= | Tags you sent; a declined tag reads as sent |
+| PATCH | /tags/:id | Recipient only: { status: "in" \| "declined" }; declining later removes their name |
+| DELETE | /tags/:id | Sender only, while unanswered |
+| GET | /tags/:id/chain?cursor= | Accepted and finished tags only |
+| GET | /cities?q= | At least 2 characters, at most 20 results |
+| GET | /places?city=&cursor= | Spots in a city, newest first |
+| POST | /places | { name, cityId, area, isPrivate } |
+| GET | /places/:id | A spot with its upcoming events and moments |
+
+A tag becomes done in the same transaction as the post that finishes it (POST /posts with
+tagId).
+
+### Notifications
+- "Your tags" (the Notifications button on Home) lists tags waiting for an answer, then
+  tags you said yes to.
+- A push notification is sent when someone tags you and when your tag is finished. Nothing
+  is sent for "Not now".
+- Push is asked for the first time someone is tagged, not when the app first opens.
+
+### Success measure
+% of finished tags that are passed on within 14 days.
+
+### Build order
+1. Tags on moments and memories, with "Your tags" and push notifications
+2. Spots and events
+3. Books
+
+Every new screen is mocked up and approved before it is coded.
+
+### Scaling limits
+| Area | Breaks when | Fix |
+|---|---|---|
+| Push notifications | A big party tags hundreds of people at once | A job queue (section 8, upgrade order) |
+| Chains | One chain grows to thousands of tags | Load it in pages; keep a stored count |
+| Popular spots | One spot has thousands of moments | Page by (visibleFrom, _id); keep a stored count |
+| City search | Millions of searches a day | Cache results; Atlas Search |
+
+### Open questions
+- Badge names for hangouts circles (section 4 has none yet)
+- Which cities the beta starts in, and who hosts each one
+- Whether Live posts, Match predictions, badges, the Three.js landing page and video wait
+  until after the first beta (section 1 still includes them)
