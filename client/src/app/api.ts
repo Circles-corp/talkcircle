@@ -31,6 +31,7 @@ import type {
   setMembershipArgs,
 } from "../types/circle.ts";
 import type { CircleEvent, HomeEvents } from "../types/event.ts";
+import { CIRCLE_POSTS_PAGE_SIZE, type PostPage } from "../types/post.ts";
 import {
   FOLLOW_PAGE_SIZE,
   type FollowListArgs,
@@ -122,7 +123,7 @@ export const api = createApi({
   reducerPath: "api",
   baseQuery,
   refetchOnReconnect: true,
-  tagTypes: ["HomeEvents", "Circles", "Profile", "FollowList"],
+  tagTypes: ["HomeEvents", "Circles", "CirclePosts", "Profile", "FollowList"],
   endpoints: (build) => ({
     getSession: build.query<SessionResponse, void>({
       async queryFn(_arg, _queryApi, _extraOptions, fetchWithBase) {
@@ -150,7 +151,13 @@ export const api = createApi({
     }),
     register: build.mutation<AuthResponse, RegisterRequest>({
       query: (body) => ({ url: "/auth/register", method: "POST", body }),
-      invalidatesTags: ["Circles", "HomeEvents", "Profile", "FollowList"],
+      invalidatesTags: [
+        "Circles",
+        "CirclePosts",
+        "HomeEvents",
+        "Profile",
+        "FollowList",
+      ],
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -165,7 +172,13 @@ export const api = createApi({
     }),
     login: build.mutation<AuthResponse, LoginRequest>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
-      invalidatesTags: ["Circles", "HomeEvents", "Profile", "FollowList"],
+      invalidatesTags: [
+        "Circles",
+        "CirclePosts",
+        "HomeEvents",
+        "Profile",
+        "FollowList",
+      ],
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -277,6 +290,24 @@ export const api = createApi({
           circlePatch.undo();
         }
       },
+    }),
+    getCirclePosts: build.infiniteQuery<PostPage, string, string | null>({
+      infiniteQueryOptions: {
+        initialPageParam: null,
+        getNextPageParam: (lastPage) => lastPage.nextCursor,
+      },
+      query: ({ queryArg, pageParam }) => {
+        const params = new URLSearchParams({
+          limit: String(CIRCLE_POSTS_PAGE_SIZE),
+        });
+        if (pageParam !== null) {
+          params.set("cursor", pageParam);
+        }
+        return `/circles/${encodeURIComponent(queryArg)}/posts?${params.toString()}`;
+      },
+      providesTags: (_result, _error, slug) => [
+        { type: "CirclePosts", id: slug },
+      ],
     }),
     getProfile: build.query<ProfileResponse, string>({
       query: (username) => userPath(username),
@@ -400,6 +431,7 @@ export const {
   useGetCirclesQuery,
   useGetCircleQuery,
   useSetMembershipMutation,
+  useGetCirclePostsInfiniteQuery,
   useGetProfileQuery,
   useUpdateMyProfileMutation,
   useSetFollowMutation,

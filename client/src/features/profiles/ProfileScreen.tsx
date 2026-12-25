@@ -9,7 +9,6 @@ import {
   RiProfileLine,
   RiSettings3Line,
   RiShareForwardLine,
-  RiUser3Line,
   type RemixiconComponentType,
 } from "@remixicon/react";
 import { useState, type JSX, type ReactNode } from "react";
@@ -24,6 +23,7 @@ import {
   formatCount,
   formatMemberSince,
 } from "./profileFormat.ts";
+import { DefaultAvatar } from "../../components/DefaultAvatar.tsx";
 import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 type ProfileTab = "main" | "posts" | "diary" | "saved";
@@ -172,11 +172,8 @@ export function ProfileScreen({
         </div>
       </div>
       <div className="relative z-10 -mt-[58px] flex items-end gap-2">
-        <div
-          aria-hidden="true"
-          className="flex size-[116px] shrink-0 items-center justify-center rounded-full border-[6px] border-canvas bg-surface text-icon-muted"
-        >
-          <RiUser3Line size={48} />
+        <div className="size-[116px] shrink-0 rounded-full border-[6px] border-canvas bg-canvas">
+          <DefaultAvatar seed={profile.id} className="size-full" />
         </div>
         <StatusBubble status={status} isMine={isMine} onEdit={onEditStatus} />
       </div>

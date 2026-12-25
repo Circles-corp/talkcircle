@@ -1,8 +1,10 @@
 import { delay, http, HttpResponse } from "msw";
 import type { PublicCircle } from "../types/circle.ts";
 import type { CircleEvent, HomeEvents } from "../types/event.ts";
+import type { PostView } from "../types/post.ts";
 import { createMockCircles } from "./data/circles.ts";
 import { createMockEvents } from "./data/events.ts";
+import { createMockPosts } from "./data/posts.ts";
 import { authHandlers } from "./authHandlers.ts";
 import { profileHandlers } from "./profileHandlers.ts";
 
@@ -11,6 +13,9 @@ const DAY_MS = 86_400_000;
 const CIRCLE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const events: CircleEvent[] = createMockEvents(new Date());
 const circles: PublicCircle[] = createMockCircles();
+const posts: PostView[] = createMockPosts(new Date());
+const POST_PAGE_DEFAULT = 20;
+const POST_PAGE_MAX = 50;
 
 interface EventParams {
   id: string;
@@ -72,6 +77,53 @@ async function setMembership(slug: string, join: boolean): Promise<Response> {
     };
   }
   return HttpResponse.json({ circle: circles[index] });
+}
+
+function readLimit(value: string | null): number | null {
+  if (value === null) {
+    return POST_PAGE_DEFAULT;
+  }
+  const limit = Number(value);
+  if (!Number.isInteger(limit) || limit < 1 || limit > POST_PAGE_MAX) {
+    return null;
+  }
+  return limit;
+}
+
+async function getCirclePosts(slug: string, url: URL): Promise<Response> {
+  await delay(500);
+  if (!CIRCLE_SLUG_PATTERN.test(slug)) {
+    return errorResponse(400, "BAD_REQUEST", "That circle link is not valid.");
+  }
+  if (findCircleIndex(slug) === -1) {
+    return errorResponse(404, "CIRCLE_NOT_FOUND", "Circle not found.");
+  }
+  const limit = readLimit(url.searchParams.get("limit"));
+  if (limit === null) {
+    return errorResponse(400, "BAD_REQUEST", "That limit is not valid.");
+  }
+  const inCircle = posts
+    .filter((post) => post.circle.slug === slug)
+    .sort(
+      (first, second) =>
+        Date.parse(second.createdAt) - Date.parse(first.createdAt),
+    );
+  const cursor = url.searchParams.get("cursor");
+  let start = 0;
+  if (cursor !== null) {
+    const cursorIndex = inCircle.findIndex((post) => post.id === cursor);
+    if (cursorIndex === -1) {
+      return errorResponse(400, "BAD_REQUEST", "That cursor is not valid.");
+    }
+    start = cursorIndex + 1;
+  }
+  const items = inCircle.slice(start, start + limit);
+  const hasMore = start + limit < inCircle.length;
+  const last = items.at(-1);
+  return HttpResponse.json({
+    items,
+    nextCursor: hasMore && last !== undefined ? last.id : null,
+  });
 }
 
 function isSameDay(first: Date, second: Date): boolean {
@@ -146,6 +198,9 @@ export const handlers = [
   }),
   http.get<CircleParams>(`${API}/circles/:slug`, ({ params }) =>
     getCircle(params.slug),
+  ),
+  http.get<CircleParams>(`${API}/circles/:slug/posts`, ({ params, request }) =>
+    getCirclePosts(params.slug, new URL(request.url)),
   ),
   http.post<CircleParams>(`${API}/circles/:slug/join`, ({ params }) =>
     setMembership(params.slug, true),

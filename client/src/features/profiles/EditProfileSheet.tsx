@@ -2,13 +2,13 @@ import {
   RiArrowLeftLine,
   RiArrowRightSLine,
   RiPencilLine,
-  RiUser3Line,
 } from "@remixicon/react";
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { slideClass, useSlideClose } from "../../lib/useSlideClose.ts";
 import type { ProfileView } from "../../types/profile.ts";
 import { EditFieldPage } from "./EditFieldPage.tsx";
 import { FIELD_SPECS, type EditableField } from "./editFields.ts";
+import { DefaultAvatar } from "../../components/DefaultAvatar.tsx";
 import { ICON_EDGE } from "../../components/iconEdge.ts";
 
 export type EditStart = "list" | "status";
@@ -154,9 +154,9 @@ export function EditProfileSheet({
             type="button"
             disabled
             aria-label="Change your photo"
-            className="relative flex size-20 items-center justify-center rounded-full bg-surface text-icon-muted disabled:cursor-default"
+            className="relative block size-20 rounded-full disabled:cursor-default"
           >
-            <RiUser3Line aria-hidden="true" size={36} />
+            <DefaultAvatar seed={profile.id} className="size-20" />
             <span
               aria-hidden="true"
               className="absolute -right-0.5 -bottom-0.5 flex size-[26px] items-center justify-center rounded-full bg-canvas text-ink ring-1 ring-line"

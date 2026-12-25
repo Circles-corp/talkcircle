@@ -1,39 +1,69 @@
-import type { CircleCategory, CircleSummary } from "./event.ts";
+export type PostType = "take" | "match" | "diary" | "moment" | "live" | "event";
 
-export type PostSort = "hot" | "new";
+export const CIRCLE_POSTS_PAGE_SIZE = 20;
 
 export interface PostAuthor {
+  id: string;
   username: string;
   displayName: string;
 }
 
-export interface Post {
+export interface PostCircle {
   id: string;
-  circle: CircleSummary;
-  author: PostAuthor;
-  authorJoinedCircleAt: string | null;
-  text: string;
-  isSpoiler: boolean;
-  likeCount: number;
-  commentCount: number;
-  hotScore: number;
-  createdAt: string;
-}
-
-export interface PostPage {
-  items: Post[];
-  nextCursor: string | null;
-}
-
-export interface CirclePostsArgs {
-  slug: string;
-  sort: PostSort;
-}
-
-export interface CircleDetails {
   slug: string;
   name: string;
-  category: CircleCategory;
-  memberCount: number;
-  isMember: boolean;
+}
+
+export interface MatchDetails {
+  home: string;
+  away: string;
+  homeGoals: number;
+  awayGoals: number;
+}
+
+export interface DiaryDetails {
+  title: string;
+  creator: string;
+  rating: number | null;
+  progress: number | null;
+}
+
+export interface LiveUpdate {
+  minute: string;
+  text: string;
+}
+
+export interface LiveDetails {
+  score: string;
+  updates: LiveUpdate[];
+}
+
+export interface EventDetails {
+  title: string;
+  startsAt: string;
+  place: string;
+}
+
+export type PostContent =
+  | { type: "take"; details: null }
+  | { type: "moment"; details: null }
+  | { type: "match"; details: MatchDetails }
+  | { type: "diary"; details: DiaryDetails }
+  | { type: "live"; details: LiveDetails }
+  | { type: "event"; details: EventDetails };
+
+export type PostView = PostContent & {
+  id: string;
+  text: string;
+  author: PostAuthor;
+  circle: PostCircle;
+  likeCount: number;
+  commentCount: number;
+  createdAt: string;
+  isMine: boolean;
+};
+
+export interface PostPage {
+  items: PostView[];
+  nextCursor: string | null;
 }
